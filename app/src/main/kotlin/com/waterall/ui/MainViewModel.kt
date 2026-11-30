@@ -67,33 +67,19 @@ class MainViewModel(
     private val _customSupplyHours = MutableStateFlow(initialCustomSupplyHours?.coerceAtLeast(0.0))
     val customSupplyHours: StateFlow<Double?> = _customSupplyHours.asStateFlow()
 
-    fun setSelectedZone(zone: BarangayZone) {
-        _selectedZone.value = zone
-    }
+    fun setSelectedZone(zone: BarangayZone) { _selectedZone.value = zone }
 
-    fun setSelectedFillPercentage(percentage: Double) {
-        _selectedFillPercentage.value = percentage.coerceIn(0.0, 100.0)
-    }
+    fun setSelectedFillPercentage(percentage: Double) { _selectedFillPercentage.value = percentage.coerceIn(0.0, 100.0) }
 
-    fun setDailyConsumption(consumption: Double) {
-        _dailyConsumption.value = consumption.coerceAtLeast(0.0)
-    }
+    fun setDailyConsumption(consumption: Double) { _dailyConsumption.value = consumption.coerceAtLeast(0.0) }
 
-    fun setCurrentTab(tab: Tab) {
-        _currentTab.value = tab
-    }
+    fun setCurrentTab(tab: Tab) { _currentTab.value = tab }
 
-    fun setDrums200L(count: Int) {
-        _drums200L.value = maxOf(0, count)
-    }
+    fun setDrums200L(count: Int) { _drums200L.value = maxOf(0, count) }
 
-    fun setTanks1000L(count: Int) {
-        _tanks1000L.value = maxOf(0, count)
-    }
+    fun setTanks1000L(count: Int) { _tanks1000L.value = maxOf(0, count) }
 
-    fun setGallons20L(count: Int) {
-        _gallons20L.value = maxOf(0, count)
-    }
+    fun setGallons20L(count: Int) { _gallons20L.value = maxOf(0, count) }
 
     fun setContainerCounts(drums: Int, tanks: Int, gallons: Int) {
         setDrums200L(drums)
@@ -101,27 +87,16 @@ class MainViewModel(
         setGallons20L(gallons)
     }
 
-    fun setCustomSupplyHours(hours: Double?) {
-        _customSupplyHours.value = hours?.coerceAtLeast(0.0)
-    }
+    fun setCustomSupplyHours(hours: Double?) { _customSupplyHours.value = hours?.coerceAtLeast(0.0) }
 
-    /**
-     * Hydrates this ViewModel instance with persistent state from [UserPreferences].
-     * Marks [isInitialized] as true upon completion.
-     */
+    /** Hydrates this ViewModel with persistent state from [UserPreferences] and marks [isInitialized]. */
     fun hydrateFromPreferences(userPreferences: UserPreferences, zones: List<BarangayZone> = DEFAULT_ZONES) {
-        val savedZoneIndex = zones.indexOfFirst { it.id == userPreferences.selectedZoneId }.let { if (it >= 0) it else 0 }
-        setSelectedZone(zones[savedZoneIndex])
+        setSelectedZone(zones.firstOrNull { it.id == userPreferences.selectedZoneId } ?: zones[0])
         setSelectedFillPercentage(userPreferences.fillPercentage)
         setDailyConsumption(userPreferences.dailyConsumption)
-        setDrums200L(userPreferences.drums200LCount)
-        setTanks1000L(userPreferences.tanks1000LCount)
-        setGallons20L(userPreferences.gallons20LCount)
-        val savedReports = userPreferences.getReports()
+        setContainerCounts(userPreferences.drums200LCount, userPreferences.tanks1000LCount, userPreferences.gallons20LCount)
         if (reportRepository.getAllReports().isEmpty()) {
-            savedReports.reversed().forEach { report ->
-                runCatching { reportRepository.addReport(report) }.getOrNull()
-            }
+            userPreferences.getReports().reversed().forEach { runCatching { reportRepository.addReport(it) } }
         }
         isInitialized = true
     }
