@@ -56,15 +56,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
         viewModel = ViewModelProvider(this, MainViewModel.Factory)[MainViewModel::class.java]
         if (viewModel.currentUser.value == null) {
             startActivity(Intent(this, AuthActivity::class.java))
             finish()
             return
         }
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
         userPreferences = UserPreferences(this)
 
         // Hydrate from UserPreferences whenever ViewModel is freshly created.
@@ -228,7 +228,7 @@ class MainActivity : AppCompatActivity() {
      * Retains container counts, fill level, and daily consumption to lightweight SharedPreferences.
      */
     private fun persistUserPreferences() {
-        if (!::userPreferences.isInitialized || !::viewModel.isInitialized || !viewModel.isInitialized) return
+        if (!::userPreferences.isInitialized || !::viewModel.isInitialized || !viewModel.isInitialized || !::reservesDelegate.isInitialized) return
         reservesDelegate.persistPreferences()
     }
 
@@ -236,9 +236,9 @@ class MainActivity : AppCompatActivity() {
      * Safely unbinds all CountDownTimer instances, background coroutines, and delegates per PRINCIPLES.md:37-38.
      */
     private fun stopTimersAndCoroutines() {
-        calendarDelegate.cleanup()
-        reservesDelegate.cleanup()
-        reportDelegate.cleanup()
+        if (::calendarDelegate.isInitialized) calendarDelegate.cleanup()
+        if (::reservesDelegate.isInitialized) reservesDelegate.cleanup()
+        if (::reportDelegate.isInitialized) reportDelegate.cleanup()
         uiCoroutineJob?.cancel()
         uiCoroutineJob = null
     }
