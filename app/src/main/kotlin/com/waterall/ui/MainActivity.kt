@@ -60,6 +60,11 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         viewModel = ViewModelProvider(this, MainViewModel.Factory)[MainViewModel::class.java]
+        if (viewModel.currentUser.value == null) {
+            startActivity(Intent(this, AuthActivity::class.java))
+            finish()
+            return
+        }
         userPreferences = UserPreferences(this)
 
         // Hydrate from UserPreferences whenever ViewModel is freshly created.
@@ -78,7 +83,16 @@ class MainActivity : AppCompatActivity() {
         initDelegates()
         setupBottomNavigation()
         setupBrandTagToggle()
+        setupLogoutButton()
         handleIntentExtras(intent)
+    }
+
+    private fun setupLogoutButton() {
+        binding.tvLogout.setOnClickListener {
+            viewModel.signOut()
+            startActivity(Intent(this, AuthActivity::class.java))
+            finish()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
