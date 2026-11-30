@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import com.waterall.R
 import com.waterall.data.FirebaseAuthRepository
 import com.waterall.databinding.ActivityAuthBinding
@@ -21,6 +22,11 @@ class AuthActivity : AppCompatActivity() {
     private var isRegisterMode = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val prefs = UserPreferences(this)
+        AppCompatDelegate.setDefaultNightMode(
+            if (prefs.isDarkMode) AppCompatDelegate.MODE_NIGHT_YES
+            else AppCompatDelegate.MODE_NIGHT_NO
+        )
         super.onCreate(savedInstanceState)
 
         if (authRepository.currentUser.value != null) {
@@ -66,7 +72,7 @@ class AuthActivity : AppCompatActivity() {
     }
 
     private fun applyModeUi() {
-        val activeText = getColor(R.color.white)
+        val activeText = getColor(R.color.on_ink)
         val inactiveText = getColor(R.color.ink_soft)
 
         binding.btnModeSignIn.setBackgroundResource(
