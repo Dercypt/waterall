@@ -34,57 +34,22 @@ class ReservesViewDelegate(
 
     private var isAutoPopulatingScheduleHours = false
 
+    private val fillPresets by lazy {
+        listOf(
+            Triple(binding.btnFillEmpty, 0.0, "Empty / dry" to "0% · EMPTY"),
+            Triple(binding.btnFillQuarter, 25.0, "Quarter full (quarter-line mark)" to "25% · 1/4 FULL"),
+            Triple(binding.btnFillHalf, 50.0, "Half full (middle ridge line)" to "50% · 1/2 FULL"),
+            Triple(binding.btnFillThreeQuarter, 75.0, "Three quarters full (upper ring)" to "75% · 3/4 FULL"),
+            Triple(binding.btnFillFull, 100.0, "Full to the brim / top rim" to "100% · FULL")
+        )
+    }
+
     override fun setup() {
-        binding.etDrums200L.setText(viewModel.drums200L.value.toString())
-        binding.etDrums200L.setSelection(binding.etDrums200L.text.length)
-        binding.etTanks1000L.setText(viewModel.tanks1000L.value.toString())
-        binding.etTanks1000L.setSelection(binding.etTanks1000L.text.length)
-        binding.etGallons20L.setText(viewModel.gallons20L.value.toString())
-        binding.etGallons20L.setSelection(binding.etGallons20L.text.length)
-        binding.etDailyConsumption.setText(formatConsumption(viewModel.dailyConsumption.value))
-        binding.etDailyConsumption.setSelection(binding.etDailyConsumption.text.length)
+        bindContainerControl(binding.etDrums200L, binding.btnDecrementDrums200L, binding.btnIncrementDrums200L, viewModel.drums200L, viewModel::setDrums200L)
+        bindContainerControl(binding.etTanks1000L, binding.btnDecrementTanks1000L, binding.btnIncrementTanks1000L, viewModel.tanks1000L, viewModel::setTanks1000L)
+        bindContainerControl(binding.etGallons20L, binding.btnDecrementGallons20L, binding.btnIncrementGallons20L, viewModel.gallons20L, viewModel::setGallons20L)
 
-        // Quick-adjust stepper controls (+ / -) for standard Baguio containers (Law 3)
-        binding.btnDecrementDrums200L.setOnClickListener {
-            viewModel.setDrums200L(maxOf(0, viewModel.drums200L.value - 1))
-        }
-        binding.btnIncrementDrums200L.setOnClickListener {
-            viewModel.setDrums200L(viewModel.drums200L.value + 1)
-        }
-
-        binding.btnDecrementTanks1000L.setOnClickListener {
-            viewModel.setTanks1000L(maxOf(0, viewModel.tanks1000L.value - 1))
-        }
-        binding.btnIncrementTanks1000L.setOnClickListener {
-            viewModel.setTanks1000L(viewModel.tanks1000L.value + 1)
-        }
-
-        binding.btnDecrementGallons20L.setOnClickListener {
-            viewModel.setGallons20L(maxOf(0, viewModel.gallons20L.value - 1))
-        }
-        binding.btnIncrementGallons20L.setOnClickListener {
-            viewModel.setGallons20L(viewModel.gallons20L.value + 1)
-        }
-
-        // Live text watchers for automatic real-time calculation as inputs change
-        binding.etDrums200L.doAfterTextChanged { text ->
-            val count = (text?.toString()?.toIntOrNull() ?: 0).coerceAtLeast(0)
-            if (viewModel.drums200L.value != count) {
-                viewModel.setDrums200L(count)
-            }
-        }
-        binding.etTanks1000L.doAfterTextChanged { text ->
-            val count = (text?.toString()?.toIntOrNull() ?: 0).coerceAtLeast(0)
-            if (viewModel.tanks1000L.value != count) {
-                viewModel.setTanks1000L(count)
-            }
-        }
-        binding.etGallons20L.doAfterTextChanged { text ->
-            val count = (text?.toString()?.toIntOrNull() ?: 0).coerceAtLeast(0)
-            if (viewModel.gallons20L.value != count) {
-                viewModel.setGallons20L(count)
-            }
-        }
+        binding.etDailyConsumption.setTextKeepingEndCursor(formatConsumption(viewModel.dailyConsumption.value))
         binding.etDailyConsumption.doAfterTextChanged { text ->
             val value = (text?.toString()?.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
             if (value != viewModel.dailyConsumption.value) {
@@ -96,84 +61,75 @@ class ReservesViewDelegate(
             if (!isAutoPopulatingScheduleHours) {
                 val raw = text?.toString()?.trim()
                 val hours = if (raw.isNullOrEmpty()) 0.0 else raw.toDoubleOrNull() ?: 0.0
-                if (viewModel.customSupplyHours.value != hours) {
-                    viewModel.setCustomSupplyHours(hours)
-                }
+                if (viewModel.customSupplyHours.value != hours) viewModel.setCustomSupplyHours(hours)
                 binding.tvScheduleSyncStatus.text = "Manual override"
             }
         }
 
-        // Configure cursor dismissal upon entering on keyboard for daily use and supply hours
         binding.etDailyConsumption.bindCursorDismissOnEnter(binding.viewReserves)
         binding.etHoursUntilNextSupply.bindCursorDismissOnEnter(binding.viewReserves)
 
-        // Sync with Schedule Countdown button
         binding.btnSyncScheduleHours.setOnClickListener {
             autoPopulateScheduleHours()
-            Toast.makeText(
-                activity,
-                activity.getString(R.string.schedule_synced_toast),
-                Toast.LENGTH_SHORT
-            ).show()
+            Toast.makeText(activity, activity.getString(R.string.schedule_synced_toast), Toast.LENGTH_SHORT).show()
         }
 
         setupFillLevelPresets()
 
         val customHours = viewModel.customSupplyHours.value
         if (customHours != null) {
-            isAutoPopulatingScheduleHours = true
-            try {
-                binding.etHoursUntilNextSupply.setText(String.format(Locale.US, "%.1f", customHours))
-                binding.etHoursUntilNextSupply.setSelection(binding.etHoursUntilNextSupply.text.length)
-            } finally {
-                isAutoPopulatingScheduleHours = false
-            }
+            setSupplyHoursText(customHours)
             binding.tvScheduleSyncStatus.text = "Manual override"
         } else if (binding.etHoursUntilNextSupply.text.isNullOrBlank()) {
             autoPopulateScheduleHours()
         }
     }
 
+    private fun bindContainerControl(
+        editText: EditText,
+        decBtn: View,
+        incBtn: View,
+        flow: kotlinx.coroutines.flow.StateFlow<Int>,
+        setter: (Int) -> Unit
+    ) {
+        editText.setTextKeepingEndCursor(flow.value.toString())
+        decBtn.setOnClickListener { setter(maxOf(0, flow.value - 1)) }
+        incBtn.setOnClickListener { setter(flow.value + 1) }
+        editText.doAfterTextChanged { text ->
+            val count = (text?.toString()?.toIntOrNull() ?: 0).coerceAtLeast(0)
+            if (flow.value != count) setter(count)
+        }
+    }
+
+    private fun setSupplyHoursText(hours: Double) {
+        isAutoPopulatingScheduleHours = true
+        try {
+            binding.etHoursUntilNextSupply.setTextKeepingEndCursor(String.format(Locale.US, "%.1f", hours))
+        } finally {
+            isAutoPopulatingScheduleHours = false
+        }
+    }
+
     override fun observeState(scope: CoroutineScope) {
-        scope.launch {
-            viewModel.selectedFillPercentage.collect { percent ->
-                updateFillLevelUi(percent)
-            }
-        }
-        scope.launch {
-            viewModel.dailyConsumption.collect { consumption ->
-                updateDailyConsumptionUi(consumption)
-            }
-        }
-        scope.launch {
-            viewModel.drums200L.collect { count ->
-                updateContainerCountUi(binding.etDrums200L, count)
-                persistContainerCounts()
-            }
-        }
-        scope.launch {
-            viewModel.tanks1000L.collect { count ->
-                updateContainerCountUi(binding.etTanks1000L, count)
-                persistContainerCounts()
-            }
-        }
-        scope.launch {
-            viewModel.gallons20L.collect { count ->
-                updateContainerCountUi(binding.etGallons20L, count)
-                persistContainerCounts()
+        scope.launch { viewModel.selectedFillPercentage.collect(::updateFillLevelUi) }
+        scope.launch { viewModel.dailyConsumption.collect(::updateDailyConsumptionUi) }
+        listOf(
+            viewModel.drums200L to binding.etDrums200L,
+            viewModel.tanks1000L to binding.etTanks1000L,
+            viewModel.gallons20L to binding.etGallons20L
+        ).forEach { (flow, editText) ->
+            scope.launch {
+                flow.collect { count ->
+                    updateContainerCountUi(editText, count)
+                    persistContainerCounts()
+                }
             }
         }
         scope.launch {
             viewModel.customSupplyHours.collect { hours ->
                 if (hours != null) {
                     if (InputSyncHelper.shouldUpdateSupplyHours(binding.etHoursUntilNextSupply.text, hours)) {
-                        isAutoPopulatingScheduleHours = true
-                        try {
-                            binding.etHoursUntilNextSupply.setText(String.format(Locale.US, "%.1f", hours))
-                            binding.etHoursUntilNextSupply.setSelection(binding.etHoursUntilNextSupply.text.length)
-                        } finally {
-                            isAutoPopulatingScheduleHours = false
-                        }
+                        setSupplyHoursText(hours)
                     }
                     binding.tvScheduleSyncStatus.text = "Manual override"
                 }
@@ -184,11 +140,7 @@ class ReservesViewDelegate(
                 viewModel.selectedZone,
                 combine(viewModel.drums200L, viewModel.tanks1000L, viewModel.gallons20L) { d, t, g -> Triple(d, t, g) },
                 combine(viewModel.selectedFillPercentage, viewModel.dailyConsumption, viewModel.customSupplyHours) { f, c, h -> Triple(f, c, h) }
-            ) { _, _, _ ->
-                Unit
-            }.collect {
-                recalculateRunoutBuffer()
-            }
+            ) { _, _, _ -> Unit }.collect { recalculateRunoutBuffer() }
         }
     }
 
@@ -203,20 +155,9 @@ class ReservesViewDelegate(
     }
 
     fun autoPopulateScheduleHours() {
-        val countdown = ScheduleCountdownCalculator.calculate(
-            zone = viewModel.selectedZone.value,
-            currentTime = LocalDateTime.now()
-        )
+        val countdown = ScheduleCountdownCalculator.calculate(viewModel.selectedZone.value, LocalDateTime.now())
         viewModel.setCustomSupplyHours(null)
-        isAutoPopulatingScheduleHours = true
-        try {
-            binding.etHoursUntilNextSupply.setText(
-                String.format(Locale.US, "%.1f", countdown.hoursUntilNextOpening)
-            )
-            binding.etHoursUntilNextSupply.setSelection(binding.etHoursUntilNextSupply.text.length)
-        } finally {
-            isAutoPopulatingScheduleHours = false
-        }
+        setSupplyHoursText(countdown.hoursUntilNextOpening)
         binding.tvScheduleSyncStatus.text = String.format(
             Locale.US,
             "Synced · %.1f hrs · %s",
@@ -326,21 +267,12 @@ class ReservesViewDelegate(
     }
 
     private fun setupFillLevelPresets() {
-        val fillButtons = listOf(
-            Triple(binding.btnFillEmpty, 0.0, "Empty / dry"),
-            Triple(binding.btnFillQuarter, 25.0, "Quarter full (quarter-line mark)"),
-            Triple(binding.btnFillHalf, 50.0, "Half full (middle ridge line)"),
-            Triple(binding.btnFillThreeQuarter, 75.0, "Three quarters full (upper ring)"),
-            Triple(binding.btnFillFull, 100.0, "Full to the brim / top rim")
-        )
-
-        fillButtons.forEach { (btn, percent, _) ->
+        fillPresets.forEach { (btn, percent, _) ->
             btn.setOnClickListener {
                 viewModel.setSelectedFillPercentage(percent)
                 userPreferences.fillPercentage = percent
             }
         }
-
         binding.btnFillLevelInfo.setOnClickListener {
             MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.fill_level_info_title)
@@ -348,65 +280,39 @@ class ReservesViewDelegate(
                 .setPositiveButton(R.string.dialog_ok, null)
                 .show()
         }
-
         updateFillLevelUi(viewModel.selectedFillPercentage.value)
     }
 
     private fun updateFillLevelUi(percent: Double) {
-        val fillButtons = listOf(
-            Triple(binding.btnFillEmpty, 0.0, "Empty / dry"),
-            Triple(binding.btnFillQuarter, 25.0, "Quarter full (quarter-line mark)"),
-            Triple(binding.btnFillHalf, 50.0, "Half full (middle ridge line)"),
-            Triple(binding.btnFillThreeQuarter, 75.0, "Three quarters full (upper ring)"),
-            Triple(binding.btnFillFull, 100.0, "Full to the brim / top rim")
-        )
-        val activeBg = R.drawable.bg_pill_active
-        val inactiveBg = R.drawable.bg_pill_inactive
         val activeColor = activity.getColor(R.color.white)
         val inactiveColor = activity.getColor(R.color.ink_soft)
-
-        var selectedHint = "Empty / dry"
-        fillButtons.forEach { (btn, p, hint) ->
-            if (p == percent) {
-                btn.setBackgroundResource(activeBg)
-                btn.setTextColor(activeColor)
-                selectedHint = hint
-            } else {
-                btn.setBackgroundResource(inactiveBg)
-                btn.setTextColor(inactiveColor)
-            }
+        var selectedLabels = "Empty / dry" to "100% · FULL"
+        fillPresets.forEach { (btn, p, labels) ->
+            val selected = p == percent
+            btn.setBackgroundResource(if (selected) R.drawable.bg_pill_active else R.drawable.bg_pill_inactive)
+            btn.setTextColor(if (selected) activeColor else inactiveColor)
+            if (selected) selectedLabels = labels
         }
-
-        val statusTag = when (percent) {
-            0.0 -> "0% · EMPTY"
-            25.0 -> "25% · 1/4 FULL"
-            50.0 -> "50% · 1/2 FULL"
-            75.0 -> "75% · 3/4 FULL"
-            else -> "100% · FULL"
-        }
-        binding.tvFillPercentageDisplay.text = statusTag
-        binding.tvFillLevelHint.text = selectedHint
-    }
-
-    private fun formatConsumption(value: Double): String {
-        return if (value % 1.0 == 0.0) {
-            value.toLong().toString()
+        binding.tvFillPercentageDisplay.text = if (percent == 0.0 || percent == 25.0 || percent == 50.0 || percent == 75.0) {
+            selectedLabels.second
         } else {
-            value.toString()
+            "100% · FULL"
         }
+        binding.tvFillLevelHint.text = selectedLabels.first
     }
+
+    private fun formatConsumption(value: Double): String =
+        if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
 
     internal fun updateDailyConsumptionUi(consumption: Double) {
         if (InputSyncHelper.shouldUpdateConsumption(binding.etDailyConsumption.text, consumption)) {
-            binding.etDailyConsumption.setText(formatConsumption(consumption))
-            binding.etDailyConsumption.setSelection(binding.etDailyConsumption.text.length)
+            binding.etDailyConsumption.setTextKeepingEndCursor(formatConsumption(consumption))
         }
     }
 
     internal fun updateContainerCountUi(editText: EditText, count: Int) {
         if (InputSyncHelper.shouldUpdateContainerCount(editText.text, count)) {
-            editText.setText(count.toString())
-            editText.setSelection(editText.text.length)
+            editText.setTextKeepingEndCursor(count.toString())
         }
     }
 
