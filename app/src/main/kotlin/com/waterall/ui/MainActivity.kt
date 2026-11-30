@@ -171,35 +171,28 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyTab(tab: Tab) {
-        calendarDelegate.setVisible(tab == Tab.CALENDAR)
-        reservesDelegate.setVisible(tab == Tab.RESERVES)
-        reportDelegate.setVisible(tab == Tab.REPORT)
-
-        binding.btnBack.visibility = if (tab == Tab.CALENDAR) View.GONE else View.VISIBLE
-
-        binding.tvScreenTitle.text = when (tab) {
-            Tab.CALENDAR -> getString(R.string.title_hydro_track)
-            Tab.RESERVES -> "Reserves"
-            Tab.REPORT -> "Report"
-        }
-
-        when (tab) {
-            Tab.CALENDAR -> calendarDelegate.onTabSelected()
-            Tab.RESERVES -> reservesDelegate.onTabSelected()
-            Tab.REPORT -> reportDelegate.onTabSelected()
-        }
-
-        // Highlight selected nav tab
         val activeColor = getColor(R.color.ink)
         val inactiveColor = getColor(R.color.ink_faint)
+        val tabConfigs = listOf(
+            Triple(Tab.CALENDAR, calendarDelegate, getString(R.string.title_hydro_track)) to (binding.tvNavCalendar to binding.ivNavCalendar),
+            Triple(Tab.RESERVES, reservesDelegate, "Reserves") to (binding.tvNavReserves to binding.ivNavReserves),
+            Triple(Tab.REPORT, reportDelegate, "Report") to (binding.tvNavReport to binding.ivNavReport)
+        )
 
-        binding.tvNavCalendar.setTextColor(if (tab == Tab.CALENDAR) activeColor else inactiveColor)
-        binding.tvNavReserves.setTextColor(if (tab == Tab.RESERVES) activeColor else inactiveColor)
-        binding.tvNavReport.setTextColor(if (tab == Tab.REPORT) activeColor else inactiveColor)
-
-        binding.ivNavCalendar.setColorFilter(if (tab == Tab.CALENDAR) activeColor else inactiveColor)
-        binding.ivNavReserves.setColorFilter(if (tab == Tab.RESERVES) activeColor else inactiveColor)
-        binding.ivNavReport.setColorFilter(if (tab == Tab.REPORT) activeColor else inactiveColor)
+        tabConfigs.forEach { (config, navViews) ->
+            val (itemTab, delegate, title) = config
+            val (label, icon) = navViews
+            val selected = itemTab == tab
+            delegate.setVisible(selected)
+            if (selected) {
+                binding.tvScreenTitle.text = title
+                delegate.onTabSelected()
+            }
+            val color = if (selected) activeColor else inactiveColor
+            label.setTextColor(color)
+            icon.setColorFilter(color)
+        }
+        binding.btnBack.visibility = if (tab == Tab.CALENDAR) View.GONE else View.VISIBLE
     }
 
     private fun observeViewModelState() {
