@@ -2,9 +2,12 @@ package com.waterall.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.waterall.data.FirebaseAuthRepository
 import com.waterall.data.FirestoreReportRepository
+import com.waterall.domain.model.AuthUser
 import com.waterall.domain.model.BarangayZone
 import com.waterall.domain.model.SupplyWindow
+import com.waterall.domain.repository.AuthRepository
 import com.waterall.domain.repository.InMemoryReportRepository
 import com.waterall.domain.repository.ReportRepository
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,6 +30,7 @@ enum class Tab {
  */
 class MainViewModel(
     val reportRepository: ReportRepository = FirestoreReportRepository(),
+    val authRepository: AuthRepository = FirebaseAuthRepository(),
     initialZone: BarangayZone = DEFAULT_ZONES[0],
     initialFillPercentage: Double = 0.0,
     initialDailyConsumption: Double = 0.0,
@@ -70,6 +74,12 @@ class MainViewModel(
 
     val reportSyncVersion: StateFlow<Long> =
         (reportRepository as? FirestoreReportRepository)?.syncVersion ?: MutableStateFlow(0L).asStateFlow()
+
+    val currentUser: StateFlow<AuthUser?> = authRepository.currentUser
+
+    fun signOut() {
+        authRepository.signOut()
+    }
 
     fun startReportSync() {
         (reportRepository as? FirestoreReportRepository)?.startListening()

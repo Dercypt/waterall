@@ -62,10 +62,15 @@ class MainActivity : AppCompatActivity() {
             else AppCompatDelegate.MODE_NIGHT_NO
         )
         super.onCreate(savedInstanceState)
+        viewModel = ViewModelProvider(this, MainViewModel.Factory)[MainViewModel::class.java]
+        if (viewModel.currentUser.value == null) {
+            startActivity(Intent(this, AuthActivity::class.java))
+            finish()
+            return
+        }
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        viewModel = ViewModelProvider(this, MainViewModel.Factory)[MainViewModel::class.java]
 
         // Hydrate from UserPreferences whenever ViewModel is freshly created.
         // We check !viewModel.isInitialized instead of savedInstanceState == null so that
@@ -83,7 +88,16 @@ class MainActivity : AppCompatActivity() {
         initDelegates()
         setupBottomNavigation()
         setupBrandTagToggle()
+        setupLogoutButton()
         handleIntentExtras(intent)
+    }
+
+    private fun setupLogoutButton() {
+        binding.tvLogout.setOnClickListener {
+            viewModel.signOut()
+            startActivity(Intent(this, AuthActivity::class.java))
+            finish()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -218,7 +232,7 @@ class MainActivity : AppCompatActivity() {
      * Retains container counts, fill level, and daily consumption to lightweight SharedPreferences.
      */
     private fun persistUserPreferences() {
-        if (!::userPreferences.isInitialized || !::viewModel.isInitialized || !viewModel.isInitialized) return
+        if (!::userPreferences.isInitialized || !::viewModel.isInitialized || !viewModel.isInitialized || !::reservesDelegate.isInitialized) return
         reservesDelegate.persistPreferences()
     }
 
@@ -226,9 +240,9 @@ class MainActivity : AppCompatActivity() {
      * Safely unbinds all CountDownTimer instances, background coroutines, and delegates per PRINCIPLES.md:37-38.
      */
     private fun stopTimersAndCoroutines() {
-        calendarDelegate.cleanup()
-        reservesDelegate.cleanup()
-        reportDelegate.cleanup()
+        if (::calendarDelegate.isInitialized) calendarDelegate.cleanup()
+        if (::reservesDelegate.isInitialized) reservesDelegate.cleanup()
+        if (::reportDelegate.isInitialized) reportDelegate.cleanup()
         uiCoroutineJob?.cancel()
         uiCoroutineJob = null
     }

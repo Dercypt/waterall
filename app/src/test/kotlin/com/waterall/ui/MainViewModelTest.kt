@@ -664,4 +664,22 @@ class MainViewModelTest {
         assertEquals(1, allReports.size)
         assertEquals("existing-repo-report", allReports.first().id)
     }
+
+    @Test
+    fun testCurrentUserReflectsAuthRepositoryAndSignOutClearsIt() {
+        val fakeAuth = object : com.waterall.domain.repository.AuthRepository {
+            private val _user = kotlinx.coroutines.flow.MutableStateFlow<com.waterall.domain.model.AuthUser?>(
+                com.waterall.domain.model.AuthUser("u1", "Juan Dela Cruz", "juan@waterall.org")
+            )
+            override val currentUser = _user
+            override fun signIn(email: String, password: String, onResult: (com.waterall.domain.model.AuthResult) -> Unit) {}
+            override fun register(fullName: String, email: String, password: String, onResult: (com.waterall.domain.model.AuthResult) -> Unit) {}
+            override fun signOut() { _user.value = null }
+        }
+        val viewModel = MainViewModel(authRepository = fakeAuth)
+        assertEquals("u1", viewModel.currentUser.value?.uid)
+
+        viewModel.signOut()
+        assertEquals(null, viewModel.currentUser.value)
+    }
 }
