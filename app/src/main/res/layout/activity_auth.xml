@@ -29,7 +29,7 @@
             android:layout_marginTop="10dp"
             android:text="@string/auth_tagline"
             android:textSize="26sp"
-            android:fontFamily="cursive"
+            android:fontFamily="@font/niconne_regular"
             android:letterSpacing="-0.01"
             android:textColor="@color/ink" />
 
