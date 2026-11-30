@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.waterall.R
@@ -55,6 +56,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        userPreferences = UserPreferences(this)
+        AppCompatDelegate.setDefaultNightMode(
+            if (userPreferences.isDarkMode) AppCompatDelegate.MODE_NIGHT_YES
+            else AppCompatDelegate.MODE_NIGHT_NO
+        )
         super.onCreate(savedInstanceState)
         viewModel = ViewModelProvider(this, MainViewModel.Factory)[MainViewModel::class.java]
         if (viewModel.currentUser.value == null) {
@@ -65,7 +71,6 @@ class MainActivity : AppCompatActivity() {
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        userPreferences = UserPreferences(this)
 
         // Hydrate from UserPreferences whenever ViewModel is freshly created.
         // We check !viewModel.isInitialized instead of savedInstanceState == null so that
@@ -131,12 +136,11 @@ class MainActivity : AppCompatActivity() {
     private fun setupBrandTagToggle() {
         binding.tvBrandSdg.setOnClickListener {
             val currentNight = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
-            val nextMode = if (currentNight == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
-            } else {
-                androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
-            }
-            androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(nextMode)
+            val nextIsDark = currentNight != android.content.res.Configuration.UI_MODE_NIGHT_YES
+            userPreferences.isDarkMode = nextIsDark
+            AppCompatDelegate.setDefaultNightMode(
+                if (nextIsDark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+            )
         }
     }
 

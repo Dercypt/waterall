@@ -77,6 +77,13 @@ class UserPreferences(private val storage: PreferenceStorage) {
         set(value) = storage.putString(KEY_DAILY_CONSUMPTION, maxOf(0.0, value).toString())
 
     /**
+     * Persists user's dark mode selection. Defaults to false (Light Mode) on fresh install.
+     */
+    var isDarkMode: Boolean
+        get() = storage.getInt(KEY_DARK_MODE, if (DEFAULT_DARK_MODE) 1 else 0) != 0
+        set(value) = storage.putInt(KEY_DARK_MODE, if (value) 1 else 0)
+
+    /**
      * Persists all discrete container counts simultaneously enforcing Law 3 invariants.
      */
     fun saveContainerCounts(drums: Int, tanks: Int, gallons: Int) {
@@ -120,6 +127,7 @@ class UserPreferences(private val storage: PreferenceStorage) {
         const val KEY_FILL_PERCENTAGE = "fill_percentage"
         const val KEY_DAILY_CONSUMPTION = "daily_consumption"
         const val KEY_SUBMITTED_REPORTS = "submitted_reports"
+        const val KEY_DARK_MODE = "dark_mode"
 
         const val DEFAULT_ZONE_ID = "brgy4"
         const val DEFAULT_DRUMS = 0
@@ -127,5 +135,6 @@ class UserPreferences(private val storage: PreferenceStorage) {
         const val DEFAULT_GALLONS = 0
         const val DEFAULT_FILL_PERCENTAGE = 0.0
         const val DEFAULT_DAILY_CONSUMPTION = 0.0
+        const val DEFAULT_DARK_MODE = false
     }
 }
