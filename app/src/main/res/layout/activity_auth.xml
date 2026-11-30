@@ -129,15 +129,31 @@
             android:layout_marginTop="24dp"
             android:layout_marginBottom="6dp" />
 
-        <EditText
-            android:id="@+id/etPassword"
-            style="@style/Waterall.Input"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:hint="@string/auth_hint_password"
-            android:inputType="textPassword"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no" />
+            android:layout_height="wrap_content">
+
+            <EditText
+                android:id="@+id/etPassword"
+                style="@style/Waterall.Input"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:paddingEnd="44dp"
+                android:hint="@string/auth_hint_password"
+                android:inputType="textPassword"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no" />
+
+            <ImageButton
+                android:id="@+id/btnTogglePassword"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/auth_show_password"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_visibility" />
+        </FrameLayout>
 
         <!-- Error message -->
         <TextView

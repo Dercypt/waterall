@@ -25,6 +25,8 @@
     <string name="auth_hint_email">juan@example.com</string>
     <string name="auth_label_password">Password</string>
     <string name="auth_hint_password">At least 6 characters</string>
+    <string name="auth_show_password">Show password</string>
+    <string name="auth_hide_password">Hide password</string>
     <string name="auth_submit">SUBMIT</string>
     <string name="auth_loading">Please wait…</string>
     <string name="auth_log_out">Log out</string>

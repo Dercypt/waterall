@@ -3,6 +3,8 @@ package com.waterall.ui
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +23,7 @@ class AuthActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAuthBinding
     private val authRepository: AuthRepository by lazy { FirebaseAuthRepository() }
     private var isRegisterMode = false
+    private var isPasswordVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val prefs = UserPreferences(this)
@@ -39,6 +42,7 @@ class AuthActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupModeSwitcher()
+        setupPasswordToggle()
         setupSubmit()
         applyModeUi()
     }
@@ -57,6 +61,27 @@ class AuthActivity : AppCompatActivity() {
                 clearError()
                 applyModeUi()
             }
+        }
+    }
+
+    private fun setupPasswordToggle() {
+        binding.btnTogglePassword.setOnClickListener {
+            isPasswordVisible = !isPasswordVisible
+            val selection = binding.etPassword.selectionEnd
+            binding.etPassword.transformationMethod = if (isPasswordVisible) {
+                HideReturnsTransformationMethod.getInstance()
+            } else {
+                PasswordTransformationMethod.getInstance()
+            }
+            if (selection >= 0) {
+                binding.etPassword.setSelection(selection)
+            }
+            binding.btnTogglePassword.setImageResource(
+                if (isPasswordVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility
+            )
+            binding.btnTogglePassword.contentDescription = getString(
+                if (isPasswordVisible) R.string.auth_hide_password else R.string.auth_show_password
+            )
         }
     }
 
