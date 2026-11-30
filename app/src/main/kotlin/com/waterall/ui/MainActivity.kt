@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.view.View
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -182,7 +181,6 @@ class MainActivity : AppCompatActivity() {
         binding.navCalendar.setOnClickListener { switchTab(Tab.CALENDAR) }
         binding.navReserves.setOnClickListener { switchTab(Tab.RESERVES) }
         binding.navReport.setOnClickListener { switchTab(Tab.REPORT) }
-        binding.btnBack.setOnClickListener { switchTab(Tab.CALENDAR) }
     }
 
     private fun switchTab(tab: Tab) {
@@ -211,7 +209,6 @@ class MainActivity : AppCompatActivity() {
             label.setTextColor(color)
             icon.setColorFilter(color)
         }
-        binding.btnBack.visibility = if (tab == Tab.CALENDAR) View.GONE else View.VISIBLE
     }
 
     private fun observeViewModelState() {

@@ -15,4 +15,5 @@
     <color name="status_warn">#C89248</color>
     <color name="status_alert">#C86152</color>
     <color name="status_alert_wash">#2D1A17</color>
+    <color name="logout_text">#E07060</color>
 </resources>
