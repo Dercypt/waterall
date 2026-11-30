@@ -821,7 +821,7 @@
                             style="@style/Waterall.Body"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Typical pets" />
+                            android:text="Pets" />
 
                         <TextView
                             style="@style/Waterall.Caption"
