@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -245,17 +244,6 @@ class MainActivity : AppCompatActivity() {
         super.onStop()
         persistUserPreferences()
         stopTimersAndCoroutines()
-    }
-
-    /**
-     * Synchronizes a container count [EditText] with [count] using [InputSyncHelper.shouldUpdateContainerCount]
-     * and sets cursor position to the end of the text to prevent cursor jump/resets.
-     */
-    internal fun updateContainerCountUi(editText: EditText, count: Int) {
-        if (InputSyncHelper.shouldUpdateContainerCount(editText.text, count)) {
-            editText.setText(count.toString())
-            editText.setSelection(editText.text.length)
-        }
     }
 
     override fun onDestroy() {
