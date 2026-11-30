@@ -201,7 +201,7 @@ class ViewDelegateTest {
     @Test
     fun testScreenSectionTitleCatalog() {
         val calendarSections = listOf("ZONE", "UPCOMING SCHEDULE", "COMMUNITY REPORTS")
-        val reservesSections = listOf("STORAGE", "FILL LEVEL", "DAILY USE", "HOURS TO NEXT SUPPLY", "SURPLUS")
+        val reservesSections = listOf("STORAGE", "FILL LEVEL", "HOUSEHOLD MEMBERS", "HOURS TO NEXT SUPPLY", "SURPLUS")
         val reportSections = listOf("YOUR ZONE", "WATER AT YOUR TAP", "NOTE")
 
         assertEquals(3, calendarSections.size)

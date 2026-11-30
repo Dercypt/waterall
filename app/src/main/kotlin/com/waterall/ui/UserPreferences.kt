@@ -76,6 +76,27 @@ class UserPreferences(private val storage: PreferenceStorage) {
             .toDoubleOrNull()?.coerceAtLeast(0.0) ?: DEFAULT_DAILY_CONSUMPTION
         set(value) = storage.putString(KEY_DAILY_CONSUMPTION, maxOf(0.0, value).toString())
 
+    var adultCount: Int
+        get() = storage.getInt(KEY_ADULT_COUNT, DEFAULT_MEMBER_COUNT).coerceAtLeast(0)
+        set(value) = storage.putInt(KEY_ADULT_COUNT, maxOf(0, value))
+
+    var childrenCount: Int
+        get() = storage.getInt(KEY_CHILDREN_COUNT, DEFAULT_MEMBER_COUNT).coerceAtLeast(0)
+        set(value) = storage.putInt(KEY_CHILDREN_COUNT, maxOf(0, value))
+
+    var petCount: Int
+        get() = storage.getInt(KEY_PET_COUNT, DEFAULT_MEMBER_COUNT).coerceAtLeast(0)
+        set(value) = storage.putInt(KEY_PET_COUNT, maxOf(0, value))
+
+    /**
+     * Persists all household member counts simultaneously, clamping negatives to zero.
+     */
+    fun saveHouseholdCounts(adults: Int, children: Int, pets: Int) {
+        adultCount = adults
+        childrenCount = children
+        petCount = pets
+    }
+
     /**
      * Persists user's dark mode selection. Defaults to false (Light Mode) on fresh install.
      */
@@ -126,6 +147,9 @@ class UserPreferences(private val storage: PreferenceStorage) {
         const val KEY_GALLONS_20L = "gallons_20l_count"
         const val KEY_FILL_PERCENTAGE = "fill_percentage"
         const val KEY_DAILY_CONSUMPTION = "daily_consumption"
+        const val KEY_ADULT_COUNT = "household_adults_count"
+        const val KEY_CHILDREN_COUNT = "household_children_count"
+        const val KEY_PET_COUNT = "household_pets_count"
         const val KEY_SUBMITTED_REPORTS = "submitted_reports"
         const val KEY_DARK_MODE = "dark_mode"
 
@@ -135,6 +159,7 @@ class UserPreferences(private val storage: PreferenceStorage) {
         const val DEFAULT_GALLONS = 0
         const val DEFAULT_FILL_PERCENTAGE = 0.0
         const val DEFAULT_DAILY_CONSUMPTION = 0.0
+        const val DEFAULT_MEMBER_COUNT = 0
         const val DEFAULT_DARK_MODE = false
     }
 }

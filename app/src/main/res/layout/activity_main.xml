@@ -657,19 +657,238 @@
                     style="@style/Waterall.SectionTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Daily use (L)"
+                    android:text="Household members"
                     android:layout_marginTop="32dp"
-                    android:layout_marginBottom="6dp" />
+                    android:layout_marginBottom="8dp" />
 
-                <EditText
-                    android:id="@+id/etDailyConsumption"
-                    style="@style/Waterall.Input"
+                <!-- Adults -->
+                <LinearLayout
                     android:layout_width="match_parent"
-                    android:layout_height="44dp"
-                    android:inputType="numberDecimal"
-                    android:imeOptions="actionDone"
-                    android:text="0"
-                    android:importantForAutofill="no" />
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Waterall.Body"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Adults" />
+
+                        <TextView
+                            style="@style/Waterall.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="80 L / day each" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnDecrementAdults"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="−"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-light"
+                        android:textColor="@color/ink_soft"
+                        android:background="@drawable/bg_stepper_btn"
+                        android:gravity="center" />
+
+                    <EditText
+                        android:id="@+id/etAdults"
+                        android:layout_width="48dp"
+                        android:layout_height="36dp"
+                        android:inputType="number"
+                        android:text="0"
+                        android:gravity="center"
+                        android:background="@android:color/transparent"
+                        android:textSize="16sp"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/ink"
+                        android:importantForAutofill="no" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnIncrementAdults"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="+"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-light"
+                        android:textColor="@color/ink_soft"
+                        android:background="@drawable/bg_stepper_btn"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/hairline" />
+
+                <!-- Children -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Waterall.Body"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Children" />
+
+                        <TextView
+                            style="@style/Waterall.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="50 L / day each" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnDecrementChildren"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="−"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-light"
+                        android:textColor="@color/ink_soft"
+                        android:background="@drawable/bg_stepper_btn"
+                        android:gravity="center" />
+
+                    <EditText
+                        android:id="@+id/etChildren"
+                        android:layout_width="48dp"
+                        android:layout_height="36dp"
+                        android:inputType="number"
+                        android:text="0"
+                        android:gravity="center"
+                        android:background="@android:color/transparent"
+                        android:textSize="16sp"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/ink"
+                        android:importantForAutofill="no" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnIncrementChildren"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="+"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-light"
+                        android:textColor="@color/ink_soft"
+                        android:background="@drawable/bg_stepper_btn"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/hairline" />
+
+                <!-- Typical pets -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingTop="14dp"
+                    android:paddingBottom="14dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Waterall.Body"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Typical pets" />
+
+                        <TextView
+                            style="@style/Waterall.Caption"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="10 L / day each" />
+                    </LinearLayout>
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnDecrementPets"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="−"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-light"
+                        android:textColor="@color/ink_soft"
+                        android:background="@drawable/bg_stepper_btn"
+                        android:gravity="center" />
+
+                    <EditText
+                        android:id="@+id/etPets"
+                        android:layout_width="48dp"
+                        android:layout_height="36dp"
+                        android:inputType="number"
+                        android:text="0"
+                        android:gravity="center"
+                        android:background="@android:color/transparent"
+                        android:textSize="16sp"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/ink"
+                        android:importantForAutofill="no" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnIncrementPets"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="+"
+                        android:textSize="18sp"
+                        android:fontFamily="sans-serif-light"
+                        android:textColor="@color/ink_soft"
+                        android:background="@drawable/bg_stepper_btn"
+                        android:gravity="center" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvHouseholdDailySummary"
+                    style="@style/Waterall.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="Estimated daily use: 0 L / day"
+                    android:textColor="@color/ink_muted" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
