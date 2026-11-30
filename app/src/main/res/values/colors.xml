@@ -21,4 +21,11 @@
     <color name="status_alert_wash">#F8F0EE</color>
 
     <color name="white">#FFFFFF</color>
+
+    <!-- Auth mode tab active pill -->
+    <color name="auth_tab_active_bg">#E5E7EB</color>
+    <color name="auth_tab_active_text">#1A1A1A</color>
+
+    <!-- Logout action -->
+    <color name="logout_text">#991B1B</color>
 </resources>

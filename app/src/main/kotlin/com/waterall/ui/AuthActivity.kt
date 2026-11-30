@@ -1,7 +1,10 @@
 package com.waterall.ui
 
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.method.HideReturnsTransformationMethod
+import android.text.method.PasswordTransformationMethod
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AppCompatActivity
@@ -20,6 +23,7 @@ class AuthActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAuthBinding
     private val authRepository: AuthRepository by lazy { FirebaseAuthRepository() }
     private var isRegisterMode = false
+    private var isPasswordVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val prefs = UserPreferences(this)
@@ -38,7 +42,9 @@ class AuthActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         setupModeSwitcher()
+        setupPasswordToggle()
         setupSubmit()
+        binding.tvBrandTag.bindDarkModeToggle(prefs)
         applyModeUi()
     }
 
@@ -59,6 +65,27 @@ class AuthActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupPasswordToggle() {
+        binding.btnTogglePassword.setOnClickListener {
+            isPasswordVisible = !isPasswordVisible
+            val selection = binding.etPassword.selectionEnd
+            binding.etPassword.transformationMethod = if (isPasswordVisible) {
+                HideReturnsTransformationMethod.getInstance()
+            } else {
+                PasswordTransformationMethod.getInstance()
+            }
+            if (selection >= 0) {
+                binding.etPassword.setSelection(selection)
+            }
+            binding.btnTogglePassword.setImageResource(
+                if (isPasswordVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility
+            )
+            binding.btnTogglePassword.contentDescription = getString(
+                if (isPasswordVisible) R.string.auth_hide_password else R.string.auth_show_password
+            )
+        }
+    }
+
     private fun setupSubmit() {
         binding.btnAuthSubmit.setOnClickListener { submitAuth() }
         binding.etPassword.setOnEditorActionListener { _, actionId, _ ->
@@ -72,26 +99,22 @@ class AuthActivity : AppCompatActivity() {
     }
 
     private fun applyModeUi() {
-        val activeText = getColor(R.color.on_ink)
+        val activeText = getColor(R.color.auth_tab_active_text)
         val inactiveText = getColor(R.color.ink_soft)
 
-        binding.btnModeSignIn.setBackgroundResource(
-            if (!isRegisterMode) R.drawable.bg_pill_active else R.drawable.bg_pill_inactive
-        )
-        binding.btnModeSignIn.setTextColor(if (!isRegisterMode) activeText else inactiveText)
-
-        binding.btnModeRegister.setBackgroundResource(
-            if (isRegisterMode) R.drawable.bg_pill_active else R.drawable.bg_pill_inactive
-        )
-        binding.btnModeRegister.setTextColor(if (isRegisterMode) activeText else inactiveText)
+        listOf(
+            binding.btnModeSignIn to !isRegisterMode,
+            binding.btnModeRegister to isRegisterMode
+        ).forEach { (button, selected) ->
+            button.backgroundTintList = null
+            button.setBackgroundResource(
+                if (selected) R.drawable.bg_auth_tab_active else R.drawable.bg_pill_inactive
+            )
+            button.setTextColor(if (selected) activeText else inactiveText)
+            button.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+        }
 
         binding.groupFullName.visibility = if (isRegisterMode) View.VISIBLE else View.GONE
-        binding.tvAuthTitle.setText(
-            if (isRegisterMode) R.string.auth_title_register else R.string.auth_title_sign_in
-        )
-        binding.btnAuthSubmit.setText(
-            if (isRegisterMode) R.string.auth_submit_register else R.string.auth_submit_sign_in
-        )
     }
 
     private fun submitAuth() {
@@ -123,9 +146,7 @@ class AuthActivity : AppCompatActivity() {
         if (loading) {
             binding.btnAuthSubmit.setText(R.string.auth_loading)
         } else {
-            binding.btnAuthSubmit.setText(
-                if (isRegisterMode) R.string.auth_submit_register else R.string.auth_submit_sign_in
-            )
+            binding.btnAuthSubmit.setText(R.string.auth_submit)
         }
     }
 

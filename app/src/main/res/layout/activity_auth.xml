@@ -16,9 +16,13 @@
         android:paddingBottom="32dp">
 
         <TextView
+            android:id="@+id/tvBrandTag"
             style="@style/Waterall.Label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:text="BWD HYDROTRACK · WATERALL"
             android:textColor="@color/ink_muted" />
 
@@ -27,9 +31,9 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="@string/auth_title_sign_in"
+            android:text="@string/auth_tagline"
             android:textSize="26sp"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/niconne_regular"
             android:letterSpacing="-0.01"
             android:textColor="@color/ink" />
 
@@ -50,7 +54,7 @@
             android:padding="4dp"
             android:layout_marginTop="28dp">
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnModeSignIn"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
@@ -58,10 +62,11 @@
                 android:minHeight="0dp"
                 android:text="@string/auth_tab_sign_in"
                 android:textSize="13sp"
-                android:background="@drawable/bg_pill_active"
-                android:textColor="@color/on_ink" />
+                android:textStyle="bold"
+                android:background="@drawable/bg_auth_tab_active"
+                android:textColor="@color/auth_tab_active_text" />
 
-            <Button
+            <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnModeRegister"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
@@ -128,15 +133,31 @@
             android:layout_marginTop="24dp"
             android:layout_marginBottom="6dp" />
 
-        <EditText
-            android:id="@+id/etPassword"
-            style="@style/Waterall.Input"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="44dp"
-            android:hint="@string/auth_hint_password"
-            android:inputType="textPassword"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no" />
+            android:layout_height="wrap_content">
+
+            <EditText
+                android:id="@+id/etPassword"
+                style="@style/Waterall.Input"
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:paddingEnd="44dp"
+                android:hint="@string/auth_hint_password"
+                android:inputType="textPassword"
+                android:imeOptions="actionDone"
+                android:importantForAutofill="no" />
+
+            <ImageButton
+                android:id="@+id/btnTogglePassword"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/auth_show_password"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_visibility" />
+        </FrameLayout>
 
         <!-- Error message -->
         <TextView
@@ -154,7 +175,7 @@
             android:layout_width="match_parent"
             android:layout_height="52dp"
             android:layout_marginTop="28dp"
-            android:text="@string/auth_submit_sign_in"
+            android:text="@string/auth_submit"
             android:textSize="14sp"
             android:background="@drawable/bg_pill_active"
             android:textColor="@color/on_ink" />
