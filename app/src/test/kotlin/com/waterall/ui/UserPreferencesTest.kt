@@ -45,6 +45,7 @@ class UserPreferencesTest {
         assertEquals(0, preferences.gallons20LCount)
         assertEquals(0.0, preferences.fillPercentage, 0.001)
         assertEquals(0.0, preferences.dailyConsumption, 0.001)
+        assertEquals(false, preferences.isDarkMode)
         assertEquals(0, preferences.getReports().size)
     }
 
@@ -92,6 +93,17 @@ class UserPreferencesTest {
 
         preferences.dailyConsumption = -50.0
         assertEquals(0.0, preferences.dailyConsumption, 0.001)
+    }
+
+    @Test
+    fun testPersistAndRetrieveDarkModeDefaultsToLight() {
+        assertEquals(false, preferences.isDarkMode)
+
+        preferences.isDarkMode = true
+        assertEquals(true, preferences.isDarkMode)
+
+        preferences.isDarkMode = false
+        assertEquals(false, preferences.isDarkMode)
     }
 
     @Test

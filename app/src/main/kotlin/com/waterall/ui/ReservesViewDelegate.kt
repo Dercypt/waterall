@@ -284,7 +284,7 @@ class ReservesViewDelegate(
     }
 
     private fun updateFillLevelUi(percent: Double) {
-        val activeColor = activity.getColor(R.color.white)
+        val activeColor = activity.getColor(R.color.on_ink)
         val inactiveColor = activity.getColor(R.color.ink_soft)
         var selectedLabels = "Empty / dry" to "100% · FULL"
         fillPresets.forEach { (btn, p, labels) ->
