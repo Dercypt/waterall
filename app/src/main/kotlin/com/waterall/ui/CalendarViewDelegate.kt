@@ -67,6 +67,11 @@ class CalendarViewDelegate(
                 updateConsensusCard()
             }
         }
+        scope.launch {
+            viewModel.reportSyncVersion.collect {
+                updateConsensusCard()
+            }
+        }
     }
 
     override fun setVisible(visible: Boolean) {

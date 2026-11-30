@@ -70,6 +70,7 @@ class MainActivity : AppCompatActivity() {
         if (!viewModel.isInitialized) {
             viewModel.hydrateFromPreferences(userPreferences, zones)
         }
+        viewModel.startReportSync()
 
         HydroTrackNotificationHelper.ensureNotificationChannel(this)
         requestNotificationPermissionIfNeeded()

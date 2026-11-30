@@ -2,6 +2,7 @@ package com.waterall.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.waterall.data.FirestoreReportRepository
 import com.waterall.domain.model.BarangayZone
 import com.waterall.domain.model.SupplyWindow
 import com.waterall.domain.repository.InMemoryReportRepository
@@ -25,7 +26,7 @@ enum class Tab {
  * report repository across Activity configuration changes (e.g. screen rotation).
  */
 class MainViewModel(
-    val reportRepository: ReportRepository = InMemoryReportRepository.createDefault(),
+    val reportRepository: ReportRepository = FirestoreReportRepository(),
     initialZone: BarangayZone = DEFAULT_ZONES[0],
     initialFillPercentage: Double = 0.0,
     initialDailyConsumption: Double = 0.0,
@@ -66,6 +67,18 @@ class MainViewModel(
 
     private val _customSupplyHours = MutableStateFlow(initialCustomSupplyHours?.coerceAtLeast(0.0))
     val customSupplyHours: StateFlow<Double?> = _customSupplyHours.asStateFlow()
+
+    val reportSyncVersion: StateFlow<Long> =
+        (reportRepository as? FirestoreReportRepository)?.syncVersion ?: MutableStateFlow(0L).asStateFlow()
+
+    fun startReportSync() {
+        (reportRepository as? FirestoreReportRepository)?.startListening()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        (reportRepository as? FirestoreReportRepository)?.stopListening()
+    }
 
     fun setSelectedZone(zone: BarangayZone) { _selectedZone.value = zone }
 
