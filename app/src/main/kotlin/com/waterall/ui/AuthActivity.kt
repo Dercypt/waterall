@@ -1,6 +1,7 @@
 package com.waterall.ui
 
 import android.content.Intent
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -72,26 +73,21 @@ class AuthActivity : AppCompatActivity() {
     }
 
     private fun applyModeUi() {
-        val activeText = getColor(R.color.on_ink)
+        val activeText = getColor(R.color.auth_tab_active_text)
         val inactiveText = getColor(R.color.ink_soft)
 
-        binding.btnModeSignIn.setBackgroundResource(
-            if (!isRegisterMode) R.drawable.bg_pill_active else R.drawable.bg_pill_inactive
-        )
-        binding.btnModeSignIn.setTextColor(if (!isRegisterMode) activeText else inactiveText)
-
-        binding.btnModeRegister.setBackgroundResource(
-            if (isRegisterMode) R.drawable.bg_pill_active else R.drawable.bg_pill_inactive
-        )
-        binding.btnModeRegister.setTextColor(if (isRegisterMode) activeText else inactiveText)
+        listOf(
+            binding.btnModeSignIn to !isRegisterMode,
+            binding.btnModeRegister to isRegisterMode
+        ).forEach { (button, selected) ->
+            button.setBackgroundResource(
+                if (selected) R.drawable.bg_auth_tab_active else R.drawable.bg_pill_inactive
+            )
+            button.setTextColor(if (selected) activeText else inactiveText)
+            button.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+        }
 
         binding.groupFullName.visibility = if (isRegisterMode) View.VISIBLE else View.GONE
-        binding.tvAuthTitle.setText(
-            if (isRegisterMode) R.string.auth_title_register else R.string.auth_title_sign_in
-        )
-        binding.btnAuthSubmit.setText(
-            if (isRegisterMode) R.string.auth_submit_register else R.string.auth_submit_sign_in
-        )
     }
 
     private fun submitAuth() {
@@ -123,9 +119,7 @@ class AuthActivity : AppCompatActivity() {
         if (loading) {
             binding.btnAuthSubmit.setText(R.string.auth_loading)
         } else {
-            binding.btnAuthSubmit.setText(
-                if (isRegisterMode) R.string.auth_submit_register else R.string.auth_submit_sign_in
-            )
+            binding.btnAuthSubmit.setText(R.string.auth_submit)
         }
     }
 
