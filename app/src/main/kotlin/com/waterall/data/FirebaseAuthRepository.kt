@@ -42,11 +42,11 @@ class FirebaseAuthRepository(
                     _currentUser.value = user
                     onResult(AuthResult.Success(user))
                 } else {
-                    onResult(AuthResult.Error("Sign in failed. Please try again."))
+                    onResult(AuthResult.Error("Log in failed. Please try again."))
                 }
             }
             .addOnFailureListener { e ->
-                onResult(AuthResult.Error(e.localizedMessage ?: "Sign in failed."))
+                onResult(AuthResult.Error(e.localizedMessage ?: "Log in failed."))
             }
     }
 
@@ -71,7 +71,7 @@ class FirebaseAuthRepository(
             .addOnSuccessListener { result ->
                 val firebaseUser = result.user
                 if (firebaseUser == null) {
-                    onResult(AuthResult.Error("Registration failed. Please try again."))
+                    onResult(AuthResult.Error("Sign up failed. Please try again."))
                     return@addOnSuccessListener
                 }
                 val profileUpdate = UserProfileChangeRequest.Builder()
@@ -88,7 +88,7 @@ class FirebaseAuthRepository(
                 }
             }
             .addOnFailureListener { e ->
-                onResult(AuthResult.Error(e.localizedMessage ?: "Registration failed."))
+                onResult(AuthResult.Error(e.localizedMessage ?: "Sign up failed."))
             }
     }
 
