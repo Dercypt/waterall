@@ -91,72 +91,30 @@ class InMemoryReportRepository(
          * Returns a list of realistic sample reports across Baguio zones.
          */
         fun getSampleReports(nowMillis: Long = System.currentTimeMillis()): List<GroundTruthReport> {
+            val z4 = "brgy4" to "Zone 4 — Brgy. San Isidro"
+            val z1 = "brgy1" to "Zone 1 — Brgy. Cabinet Hill"
+            val z7 = "brgy7" to "Zone 7 — Brgy. Trancoville"
             return listOf(
+                listOf("seed-z4-1", z4, TapFlowStatus.RUNNING, "Strong flow at Purok 1", 45L),
+                listOf("seed-z4-2", z4, TapFlowStatus.RUNNING, "Purok 2 tap running", 30L),
+                listOf("seed-z4-3", z4, TapFlowStatus.RUNNING, "Good pressure for filling drums", 20L),
+                listOf("seed-z4-4", z4, TapFlowStatus.LOW_PRESSURE, "Pressure dropped slightly at upper road", 12L),
+                listOf("seed-z1-1", z1, TapFlowStatus.LOW_PRESSURE, "Trickle flow observed", 25L),
+                listOf("seed-z1-2", z1, TapFlowStatus.LOW_PRESSURE, "Low pressure line", 15L),
+                listOf("seed-z7-1", z7, TapFlowStatus.DRY, "No supply yet", 50L),
+                listOf("seed-z7-2", z7, TapFlowStatus.DRY, "Main line dry", 10L)
+            ).map { row ->
+                @Suppress("UNCHECKED_CAST")
+                val zone = row[1] as Pair<String, String>
                 GroundTruthReport(
-                    id = "seed-z4-1",
-                    zoneId = "brgy4",
-                    zoneName = "Zone 4 — Brgy. San Isidro",
-                    status = TapFlowStatus.RUNNING,
-                    notes = "Strong flow at Purok 1",
-                    timestamp = nowMillis - 45 * 60 * 1000L
-                ),
-                GroundTruthReport(
-                    id = "seed-z4-2",
-                    zoneId = "brgy4",
-                    zoneName = "Zone 4 — Brgy. San Isidro",
-                    status = TapFlowStatus.RUNNING,
-                    notes = "Purok 2 tap running",
-                    timestamp = nowMillis - 30 * 60 * 1000L
-                ),
-                GroundTruthReport(
-                    id = "seed-z4-3",
-                    zoneId = "brgy4",
-                    zoneName = "Zone 4 — Brgy. San Isidro",
-                    status = TapFlowStatus.RUNNING,
-                    notes = "Good pressure for filling drums",
-                    timestamp = nowMillis - 20 * 60 * 1000L
-                ),
-                GroundTruthReport(
-                    id = "seed-z4-4",
-                    zoneId = "brgy4",
-                    zoneName = "Zone 4 — Brgy. San Isidro",
-                    status = TapFlowStatus.LOW_PRESSURE,
-                    notes = "Pressure dropped slightly at upper road",
-                    timestamp = nowMillis - 12 * 60 * 1000L
-                ),
-                GroundTruthReport(
-                    id = "seed-z1-1",
-                    zoneId = "brgy1",
-                    zoneName = "Zone 1 — Brgy. Cabinet Hill",
-                    status = TapFlowStatus.LOW_PRESSURE,
-                    notes = "Trickle flow observed",
-                    timestamp = nowMillis - 25 * 60 * 1000L
-                ),
-                GroundTruthReport(
-                    id = "seed-z1-2",
-                    zoneId = "brgy1",
-                    zoneName = "Zone 1 — Brgy. Cabinet Hill",
-                    status = TapFlowStatus.LOW_PRESSURE,
-                    notes = "Low pressure line",
-                    timestamp = nowMillis - 15 * 60 * 1000L
-                ),
-                GroundTruthReport(
-                    id = "seed-z7-1",
-                    zoneId = "brgy7",
-                    zoneName = "Zone 7 — Brgy. Trancoville",
-                    status = TapFlowStatus.DRY,
-                    notes = "No supply yet",
-                    timestamp = nowMillis - 50 * 60 * 1000L
-                ),
-                GroundTruthReport(
-                    id = "seed-z7-2",
-                    zoneId = "brgy7",
-                    zoneName = "Zone 7 — Brgy. Trancoville",
-                    status = TapFlowStatus.DRY,
-                    notes = "Main line dry",
-                    timestamp = nowMillis - 10 * 60 * 1000L
+                    id = row[0] as String,
+                    zoneId = zone.first,
+                    zoneName = zone.second,
+                    status = row[2] as TapFlowStatus,
+                    notes = row[3] as String,
+                    timestamp = nowMillis - (row[4] as Long) * 60 * 1000L
                 )
-            )
+            }
         }
     }
 }

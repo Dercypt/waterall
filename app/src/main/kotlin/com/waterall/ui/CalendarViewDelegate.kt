@@ -180,21 +180,11 @@ class CalendarViewDelegate(
 
     private fun updateCountdownUi(result: CountdownCalculationResult) {
         binding.tvCountdownTimer.text = result.formattedCountdown
-
-        when (result.flowState) {
-            ScheduleFlowState.FLOW_ACTIVE -> {
-                binding.tvFlowBadge.text = "Flow active"
-                binding.tvFlowBadge.setTextColor(activity.getColor(R.color.status_ok))
-                binding.flowPulseDot.setBackgroundResource(R.drawable.bg_dot_active)
-                binding.tvCountdownSubtext.text = "Remaining supply window time"
-            }
-            ScheduleFlowState.RATIONING_ACTIVE -> {
-                binding.tvFlowBadge.text = "Rationing"
-                binding.tvFlowBadge.setTextColor(activity.getColor(R.color.status_warn))
-                binding.flowPulseDot.setBackgroundResource(R.drawable.bg_dot_inactive)
-                binding.tvCountdownSubtext.text = "Time until next supply window"
-            }
-        }
+        val active = result.flowState == ScheduleFlowState.FLOW_ACTIVE
+        binding.tvFlowBadge.text = if (active) "Flow active" else "Rationing"
+        binding.tvFlowBadge.setTextColor(activity.getColor(if (active) R.color.status_ok else R.color.status_warn))
+        binding.flowPulseDot.setBackgroundResource(if (active) R.drawable.bg_dot_active else R.drawable.bg_dot_inactive)
+        binding.tvCountdownSubtext.text = if (active) "Remaining supply window time" else "Time until next supply window"
     }
 
     private fun shareCurrentZoneStatus() {
@@ -275,23 +265,16 @@ class CalendarViewDelegate(
             binding.tvConsensusTimestamp.text = relativeTime
 
             val dominant = consensus.dominantStatus
-            val badgeColor = when (dominant) {
-                TapFlowStatus.RUNNING -> activity.getColor(R.color.status_ok)
-                TapFlowStatus.LOW_PRESSURE -> activity.getColor(R.color.status_warn)
-                TapFlowStatus.DRY -> activity.getColor(R.color.status_alert)
-                null -> activity.getColor(R.color.ink_muted)
+            val (badgeColorRes, dominantLabel) = when (dominant) {
+                TapFlowStatus.RUNNING -> R.color.status_ok to "RUNNING"
+                TapFlowStatus.LOW_PRESSURE -> R.color.status_warn to "LOW PRESSURE"
+                TapFlowStatus.DRY -> R.color.status_alert to "DRY"
+                null -> R.color.ink_muted to "CONSENSUS"
             }
             val dominantPct = dominant?.let { consensus.statusPercentages[it] } ?: 0
-            val dominantLabel = dominant?.let {
-                when (it) {
-                    TapFlowStatus.RUNNING -> "RUNNING"
-                    TapFlowStatus.LOW_PRESSURE -> "LOW PRESSURE"
-                    TapFlowStatus.DRY -> "DRY"
-                }
-            } ?: "CONSENSUS"
 
             binding.tvConsensusBadge.text = "$dominantPct% $dominantLabel"
-            binding.tvConsensusBadge.setTextColor(badgeColor)
+            binding.tvConsensusBadge.setTextColor(activity.getColor(badgeColorRes))
 
             val notesStr = if (!latest?.notes.isNullOrBlank()) " (\"${latest?.notes}\")" else ""
             binding.tvConsensusDetails.text = "Latest: ${latest?.status?.label ?: "Unknown"}$notesStr · $relativeTime"

@@ -67,34 +67,18 @@ object ZoneConsensusCalculator {
             )
         }
 
-        val counts = mutableMapOf<TapFlowStatus, Int>()
-        for (status in TapFlowStatus.values()) {
-            counts[status] = 0
-        }
-        for (report in zoneReports) {
-            counts[report.status] = (counts[report.status] ?: 0) + 1
-        }
-
-        val activeCounts = counts.filter { it.value > 0 }
+        val activeCounts = zoneReports.groupingBy { it.status }.eachCount()
         val percentages = calculatePercentages(activeCounts, totalReports)
-
-        // Sort statuses by count descending, then by enum ordinal priority
         val sortedActive = activeCounts.entries.sortedWith(
             compareByDescending<Map.Entry<TapFlowStatus, Int>> { it.value }.thenBy { it.key.ordinal }
         )
 
         val dominantStatus = sortedActive.firstOrNull()?.key
-
-        val breakdownText = sortedActive.joinToString(", ") { entry ->
-            val pct = percentages[entry.key] ?: 0
-            "$pct% ${entry.key.consensusLabel()}"
+        val breakdownText = sortedActive.joinToString(", ") { (status, _) ->
+            "${percentages[status] ?: 0}% ${status.consensusLabel()}"
         }
-
         val reportPlural = if (totalReports == 1) "report" else "reports"
-        val summaryText = "$shortZoneName: $totalReports verified $reportPlural today — $breakdownText"
-
         val latestReport = zoneReports.maxByOrNull { it.timestamp }
-        val formattedTime = latestReport?.let { formatRelativeTime(it.timestamp, currentTimeMillis) }
 
         return ZoneConsensus(
             zoneId = zoneId,
@@ -103,9 +87,9 @@ object ZoneConsensusCalculator {
             statusCounts = activeCounts,
             statusPercentages = percentages,
             dominantStatus = dominantStatus,
-            summaryText = summaryText,
+            summaryText = "$shortZoneName: $totalReports verified $reportPlural today — $breakdownText",
             latestReport = latestReport,
-            formattedRelativeTime = formattedTime
+            formattedRelativeTime = latestReport?.let { formatRelativeTime(it.timestamp, currentTimeMillis) }
         )
     }
 

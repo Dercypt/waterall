@@ -78,23 +78,20 @@ object ScheduleCountdownCalculator {
         return calculate(zone.schedules, currentTime)
     }
 
-    /**
-     * Calculates countdown result for a list of supply windows and reference time.
-     */
+    private fun emptyRationingResult() = CountdownCalculationResult(
+        flowState = ScheduleFlowState.RATIONING_ACTIVE,
+        remainingSeconds = 0L,
+        targetDateTime = null,
+        activeWindow = null,
+        nextWindow = null,
+        hoursUntilNextOpening = 0.0
+    )
+
     fun calculate(
         schedules: List<SupplyWindow>,
         currentTime: LocalDateTime = LocalDateTime.now()
     ): CountdownCalculationResult {
-        if (schedules.isEmpty()) {
-            return CountdownCalculationResult(
-                flowState = ScheduleFlowState.RATIONING_ACTIVE,
-                remainingSeconds = 0L,
-                targetDateTime = null,
-                activeWindow = null,
-                nextWindow = null,
-                hoursUntilNextOpening = 0.0
-            )
-        }
+        if (schedules.isEmpty()) return emptyRationingResult()
 
         // Validate Law 2 Invariant 2 (temporal non-overlap)
         validateNonOverlapping(schedules)
@@ -102,27 +99,16 @@ object ScheduleCountdownCalculator {
         val currentDay = currentTime.dayOfWeek
         val currentTimeOfDay = currentTime.toLocalTime()
 
-        // Check if currentTime falls within an active supply window
         val activeWindow = schedules.firstOrNull { window ->
-            if (window.dayOfWeek == currentDay) {
-                val start = LocalTime.of(window.startHour, window.startMinute)
-                val end = LocalTime.of(window.endHour, window.endMinute)
-                !currentTimeOfDay.isBefore(start) && currentTimeOfDay.isBefore(end)
-            } else {
-                false
-            }
+            window.dayOfWeek == currentDay &&
+                !currentTimeOfDay.isBefore(LocalTime.of(window.startHour, window.startMinute)) &&
+                currentTimeOfDay.isBefore(LocalTime.of(window.endHour, window.endMinute))
         }
 
         if (activeWindow != null) {
-            val targetDateTime = currentTime.toLocalDate()
-                .atTime(activeWindow.endHour, activeWindow.endMinute)
+            val targetDateTime = currentTime.toLocalDate().atTime(activeWindow.endHour, activeWindow.endMinute)
             val diffSeconds = maxOf(0L, Duration.between(currentTime, targetDateTime).seconds)
-
-            val nextOccurrence = findNearestFutureWindow(
-                schedules = schedules,
-                referenceTime = targetDateTime
-            )
-
+            val nextOccurrence = findNearestFutureWindow(schedules, targetDateTime)
             val hoursUntilNextOpening = nextOccurrence?.second?.let {
                 maxOf(0L, Duration.between(currentTime, it).seconds) / 3600.0
             } ?: 0.0
@@ -137,24 +123,9 @@ object ScheduleCountdownCalculator {
             )
         }
 
-        // Otherwise, during dry intervals: countdown to next valve opening
-        val nearest = findNearestFutureWindow(
-            schedules = schedules,
-            referenceTime = currentTime
-        )
-
-        val (nextWindow, nextStartDateTime) = nearest
-            ?: return CountdownCalculationResult(
-                flowState = ScheduleFlowState.RATIONING_ACTIVE,
-                remainingSeconds = 0L,
-                targetDateTime = null,
-                activeWindow = null,
-                nextWindow = null,
-                hoursUntilNextOpening = 0.0
-            )
-
+        val (nextWindow, nextStartDateTime) = findNearestFutureWindow(schedules, currentTime)
+            ?: return emptyRationingResult()
         val diffSeconds = maxOf(0L, Duration.between(currentTime, nextStartDateTime).seconds)
-        val hoursUntilNextOpening = diffSeconds / 3600.0
 
         return CountdownCalculationResult(
             flowState = ScheduleFlowState.RATIONING_ACTIVE,
@@ -162,7 +133,7 @@ object ScheduleCountdownCalculator {
             targetDateTime = nextStartDateTime,
             activeWindow = null,
             nextWindow = nextWindow,
-            hoursUntilNextOpening = hoursUntilNextOpening
+            hoursUntilNextOpening = diffSeconds / 3600.0
         )
     }
 
@@ -192,37 +163,13 @@ object ScheduleCountdownCalculator {
         schedules: List<SupplyWindow>,
         referenceTime: LocalDateTime
     ): Pair<SupplyWindow, LocalDateTime>? {
-        if (schedules.isEmpty()) return null
-
         val currentDayVal = referenceTime.dayOfWeek.value
         val referenceLocalTime = referenceTime.toLocalTime()
-
-        var nearestPair: Pair<SupplyWindow, LocalDateTime>? = null
-
-        for (window in schedules) {
-            val targetDayVal = window.dayOfWeek.value
-            val daysAhead = (targetDayVal - currentDayVal + 7) % 7
+        return schedules.map { window ->
+            val daysAhead = (window.dayOfWeek.value - currentDayVal + 7) % 7
             val windowStartTime = LocalTime.of(window.startHour, window.startMinute)
-
-            val candidateDateTime = when {
-                daysAhead == 0 && referenceLocalTime.isBefore(windowStartTime) -> {
-                    // Starts later today
-                    referenceTime.toLocalDate().atTime(windowStartTime)
-                }
-                daysAhead == 0 -> {
-                    // Start time was earlier today or currently running -> next occurrence is next week
-                    referenceTime.toLocalDate().plusDays(7).atTime(windowStartTime)
-                }
-                else -> {
-                    referenceTime.toLocalDate().plusDays(daysAhead.toLong()).atTime(windowStartTime)
-                }
-            }
-
-            if (nearestPair == null || candidateDateTime.isBefore(nearestPair.second)) {
-                nearestPair = Pair(window, candidateDateTime)
-            }
-        }
-
-        return nearestPair
+            val offsetDays = if (daysAhead == 0 && !referenceLocalTime.isBefore(windowStartTime)) 7L else daysAhead.toLong()
+            window to referenceTime.toLocalDate().plusDays(offsetDays).atTime(windowStartTime)
+        }.minByOrNull { it.second }
     }
 }
