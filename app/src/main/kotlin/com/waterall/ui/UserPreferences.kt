@@ -2,6 +2,8 @@ package com.waterall.ui
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.waterall.domain.model.GroundTruthReport
+import com.waterall.domain.model.TapFlowStatus
 
 /**
  * Abstraction for preference storage allowing pure JVM testing without Android SDK mocks.
@@ -87,48 +89,26 @@ class UserPreferences(private val storage: PreferenceStorage) {
      * Serializes submitted ground truth reports into preference storage.
      * Sanitizes tabs, newlines, and carriage returns to prevent line splitting and data truncation.
      */
-    fun saveReports(reports: List<com.waterall.domain.model.GroundTruthReport>) {
+    fun saveReports(reports: List<GroundTruthReport>) {
         val serialized = reports.joinToString("\n") { report ->
             val sanitizedNotes = report.notes
                 .replace("\r\n", " ")
-                .replace("\r", " ")
-                .replace("\n", " ")
-                .replace("\t", " ")
+                .replace(Regex("[\r\n\t]"), " ")
             "${report.id}\t${report.zoneId}\t${report.zoneName}\t${report.status.name}\t${report.timestamp}\t$sanitizedNotes"
         }
         storage.putString(KEY_SUBMITTED_REPORTS, serialized)
     }
 
-    /**
-     * Deserializes submitted ground truth reports from preference storage.
-     */
-    fun getReports(): List<com.waterall.domain.model.GroundTruthReport> {
+    /** Deserializes submitted ground truth reports from preference storage. */
+    fun getReports(): List<GroundTruthReport> {
         val raw = storage.getString(KEY_SUBMITTED_REPORTS, "")
         if (raw.isBlank()) return emptyList()
         return raw.replace("\r\n", "\n").split("\n").mapNotNull { line ->
-            if (line.isBlank()) return@mapNotNull null
-            val parts = line.split("\t")
-            if (parts.size >= 5) {
-                val id = parts[0]
-                val zoneId = parts[1]
-                val zoneName = parts[2]
-                val status = runCatching { com.waterall.domain.model.TapFlowStatus.valueOf(parts[3]) }.getOrNull()
-                    ?: return@mapNotNull null
-                val timestamp = parts[4].toLongOrNull() ?: return@mapNotNull null
-                val notes = if (parts.size >= 6) parts.subList(5, parts.size).joinToString("\t") else ""
-                runCatching {
-                    com.waterall.domain.model.GroundTruthReport(
-                        id = id,
-                        zoneId = zoneId,
-                        zoneName = zoneName,
-                        status = status,
-                        notes = notes,
-                        timestamp = timestamp
-                    )
-                }.getOrNull()
-            } else {
-                null
-            }
+            val parts = line.takeIf { it.isNotBlank() }?.split("\t")?.takeIf { it.size >= 5 } ?: return@mapNotNull null
+            val status = runCatching { TapFlowStatus.valueOf(parts[3]) }.getOrNull() ?: return@mapNotNull null
+            val timestamp = parts[4].toLongOrNull() ?: return@mapNotNull null
+            val notes = if (parts.size >= 6) parts.drop(5).joinToString("\t") else ""
+            runCatching { GroundTruthReport(parts[0], parts[1], parts[2], status, notes, timestamp) }.getOrNull()
         }
     }
 
