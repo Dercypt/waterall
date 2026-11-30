@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "173755818368",
+    "project_id": "waterall-22215",
+    "storage_bucket": "waterall-22215.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:173755818368:android:b0a2c3638a68d227652165",
+        "android_client_info": {
+          "package_name": "com.waterall"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBm4Uk1P1OB1Tn6jQJya_N1SALquuK1b7Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
