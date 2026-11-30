@@ -15,6 +15,9 @@ captures
 *.ap_
 *.aab
 
+# Firebase configuration
+app/google-services.json
+
 # Scratch and proposal artifacts
 *.pdf
 lowfidel.html
