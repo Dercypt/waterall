@@ -7,6 +7,7 @@
     <color name="ink_soft">#D4D4CE</color>
     <color name="ink_muted">#8A8A86</color>
     <color name="ink_faint">#4A4A48</color>
+    <color name="on_ink">#1A1A1A</color>
     <color name="accent">#6FA2B3</color>
     <color name="accent_wash">#1E2D33</color>
     <color name="status_ok">#6FA47C</color>
