@@ -45,6 +45,9 @@ class UserPreferencesTest {
         assertEquals(0, preferences.gallons20LCount)
         assertEquals(0.0, preferences.fillPercentage, 0.001)
         assertEquals(0.0, preferences.dailyConsumption, 0.001)
+        assertEquals(0, preferences.adultCount)
+        assertEquals(0, preferences.childrenCount)
+        assertEquals(0, preferences.petCount)
         assertEquals(false, preferences.isDarkMode)
         assertEquals(0, preferences.getReports().size)
     }
@@ -104,6 +107,19 @@ class UserPreferencesTest {
 
         preferences.isDarkMode = false
         assertEquals(false, preferences.isDarkMode)
+    }
+
+    @Test
+    fun testPersistAndClampHouseholdMemberCounts() {
+        preferences.saveHouseholdCounts(adults = 2, children = 3, pets = 1)
+        assertEquals(2, preferences.adultCount)
+        assertEquals(3, preferences.childrenCount)
+        assertEquals(1, preferences.petCount)
+
+        preferences.saveHouseholdCounts(adults = -1, children = -2, pets = -3)
+        assertEquals(0, preferences.adultCount)
+        assertEquals(0, preferences.childrenCount)
+        assertEquals(0, preferences.petCount)
     }
 
     @Test
