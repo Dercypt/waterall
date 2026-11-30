@@ -682,4 +682,29 @@ class MainViewModelTest {
         viewModel.signOut()
         assertEquals(null, viewModel.currentUser.value)
     }
+
+    @Test
+    fun testHouseholdMemberCountsUpdateDailyConsumptionAndHydrate() {
+        val viewModel = MainViewModel()
+        viewModel.setAdultCount(2)
+        viewModel.setChildrenCount(1)
+        viewModel.setPetCount(1)
+        // 2*80 + 1*50 + 1*10 = 220 L/day
+        assertEquals(220.0, viewModel.dailyConsumption.value, 0.001)
+
+        viewModel.setHouseholdCounts(adults = -1, children = 2, pets = 0)
+        assertEquals(0, viewModel.adultCount.value)
+        assertEquals(100.0, viewModel.dailyConsumption.value, 0.001)
+
+        val storage = InMemoryPreferenceStorage()
+        val prefs = UserPreferences(storage).apply {
+            saveHouseholdCounts(adults = 1, children = 1, pets = 2)
+        }
+        val hydrated = MainViewModel()
+        hydrated.hydrateFromPreferences(prefs)
+        assertEquals(1, hydrated.adultCount.value)
+        assertEquals(1, hydrated.childrenCount.value)
+        assertEquals(2, hydrated.petCount.value)
+        assertEquals(150.0, hydrated.dailyConsumption.value, 0.001)
+    }
 }

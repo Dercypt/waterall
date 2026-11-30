@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.waterall.data.FirebaseAuthRepository
 import com.waterall.data.FirestoreReportRepository
+import com.waterall.domain.calculator.HouseholdUsageCalculator
 import com.waterall.domain.model.AuthUser
 import com.waterall.domain.model.BarangayZone
 import com.waterall.domain.model.SupplyWindow
@@ -69,6 +70,15 @@ class MainViewModel(
     private val _gallons20L = MutableStateFlow(initialGallons20L.coerceAtLeast(0))
     val gallons20L: StateFlow<Int> = _gallons20L.asStateFlow()
 
+    private val _adultCount = MutableStateFlow(0)
+    val adultCount: StateFlow<Int> = _adultCount.asStateFlow()
+
+    private val _childrenCount = MutableStateFlow(0)
+    val childrenCount: StateFlow<Int> = _childrenCount.asStateFlow()
+
+    private val _petCount = MutableStateFlow(0)
+    val petCount: StateFlow<Int> = _petCount.asStateFlow()
+
     private val _customSupplyHours = MutableStateFlow(initialCustomSupplyHours?.coerceAtLeast(0.0))
     val customSupplyHours: StateFlow<Double?> = _customSupplyHours.asStateFlow()
 
@@ -110,13 +120,50 @@ class MainViewModel(
         setGallons20L(gallons)
     }
 
+    fun setAdultCount(count: Int) {
+        _adultCount.value = maxOf(0, count)
+        recalculateHouseholdDailyUse()
+    }
+
+    fun setChildrenCount(count: Int) {
+        _childrenCount.value = maxOf(0, count)
+        recalculateHouseholdDailyUse()
+    }
+
+    fun setPetCount(count: Int) {
+        _petCount.value = maxOf(0, count)
+        recalculateHouseholdDailyUse()
+    }
+
+    fun setHouseholdCounts(adults: Int, children: Int, pets: Int) {
+        _adultCount.value = maxOf(0, adults)
+        _childrenCount.value = maxOf(0, children)
+        _petCount.value = maxOf(0, pets)
+        recalculateHouseholdDailyUse()
+    }
+
+    private fun recalculateHouseholdDailyUse() {
+        _dailyConsumption.value = HouseholdUsageCalculator.calculateDailyLiters(
+            adults = _adultCount.value,
+            children = _childrenCount.value,
+            pets = _petCount.value
+        )
+    }
+
     fun setCustomSupplyHours(hours: Double?) { _customSupplyHours.value = hours?.coerceAtLeast(0.0) }
 
     /** Hydrates this ViewModel with persistent state from [UserPreferences] and marks [isInitialized]. */
     fun hydrateFromPreferences(userPreferences: UserPreferences, zones: List<BarangayZone> = DEFAULT_ZONES) {
         setSelectedZone(zones.firstOrNull { it.id == userPreferences.selectedZoneId } ?: zones[0])
         setSelectedFillPercentage(userPreferences.fillPercentage)
-        setDailyConsumption(userPreferences.dailyConsumption)
+        val adults = userPreferences.adultCount
+        val children = userPreferences.childrenCount
+        val pets = userPreferences.petCount
+        if (adults > 0 || children > 0 || pets > 0) {
+            setHouseholdCounts(adults, children, pets)
+        } else {
+            setDailyConsumption(userPreferences.dailyConsumption)
+        }
         setContainerCounts(userPreferences.drums200LCount, userPreferences.tanks1000LCount, userPreferences.gallons20LCount)
         if (reportRepository.getAllReports().isEmpty()) {
             userPreferences.getReports().reversed().forEach { runCatching { reportRepository.addReport(it) } }
