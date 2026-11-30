@@ -1,10 +1,12 @@
 package com.waterall.ui
 
 import android.content.Context
+import android.content.res.Configuration
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
+import androidx.appcompat.app.AppCompatDelegate
 
 /** Updates [EditText] text and anchors the selection cursor at the end per PRINCIPLES.md. */
 internal fun EditText.setTextKeepingEndCursor(value: String) {
@@ -43,4 +45,16 @@ internal fun EditText.dismissCursor(focusFallback: View) {
     imm?.hideSoftInputFromWindow(windowToken, 0)
     focusFallback.isFocusableInTouchMode = true
     focusFallback.requestFocus()
+}
+
+/** Toggles light/dark mode in [userPreferences] and applies it via [AppCompatDelegate]. */
+internal fun View.bindDarkModeToggle(userPreferences: UserPreferences) {
+    setOnClickListener {
+        val currentNight = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val nextIsDark = currentNight != Configuration.UI_MODE_NIGHT_YES
+        userPreferences.isDarkMode = nextIsDark
+        AppCompatDelegate.setDefaultNightMode(
+            if (nextIsDark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+        )
+    }
 }

@@ -133,14 +133,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupBrandTagToggle() {
-        binding.tvBrandSdg.setOnClickListener {
-            val currentNight = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
-            val nextIsDark = currentNight != android.content.res.Configuration.UI_MODE_NIGHT_YES
-            userPreferences.isDarkMode = nextIsDark
-            AppCompatDelegate.setDefaultNightMode(
-                if (nextIsDark) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
-            )
-        }
+        binding.tvBrandSdg.bindDarkModeToggle(userPreferences)
     }
 
     private fun initDelegates() {
