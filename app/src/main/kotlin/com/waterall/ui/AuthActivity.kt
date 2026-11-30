@@ -80,6 +80,7 @@ class AuthActivity : AppCompatActivity() {
             binding.btnModeSignIn to !isRegisterMode,
             binding.btnModeRegister to isRegisterMode
         ).forEach { (button, selected) ->
+            button.backgroundTintList = null
             button.setBackgroundResource(
                 if (selected) R.drawable.bg_auth_tab_active else R.drawable.bg_pill_inactive
             )
