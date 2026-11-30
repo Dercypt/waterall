@@ -36,7 +36,6 @@
             android:layout_height="wrap_content"
             android:clickable="true"
             android:focusable="true"
-            android:background="?attr/selectableItemBackgroundBorderless"
             android:text="BY WATERALL · SDG 6"
             android:textColor="@color/ink_faint" />
 
