@@ -25,7 +25,7 @@ Any developer or agent encountering the following situations must halt, report, 
 | Category | Escalation Trigger | Required Action |
 | :--- | :--- | :--- |
 | **Dependencies** | Adding any third-party Android library or Gradle plugin | Document license, binary footprint, and justification before adding to `build.gradle.kts`. |
-| **Approved Dependencies** | `com.google.gms:google-services` (`4.4.2`) & `com.google.firebase:firebase-bom` (`33.7.0` / `firebase-firestore-ktx`) | Apache-2.0 license; ~1–2 MB footprint; approved for real-time multi-device crowdsourced tap report synchronization and offline caching. |
+| **Approved Dependencies** | `com.google.gms:google-services` (`4.4.2`) & `com.google.firebase:firebase-bom` (`33.7.0` / `firebase-firestore-ktx`, `firebase-auth-ktx`) | Apache-2.0 license; ~1–2 MB footprint; approved for real-time multi-device crowdsourced tap report synchronization, offline caching, and user authentication. |
 | **Domain Schema** | Modifying container types, zone schedules, or report states | Update `LAWS.md` and ensure all law invariant tests pass before modifying UI. |
 | **Public API** | Changing repository contracts, calculation interfaces, or JSON schemas | Stage deprecation or obtain approval from peer developers. |
 | **Platform Min SDK**| Bumping `minSdk` above 26 or changing build tools version | Verify device compatibility target for local users and submission rubric. |
