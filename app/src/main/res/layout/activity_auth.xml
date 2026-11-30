@@ -16,9 +16,13 @@
         android:paddingBottom="32dp">
 
         <TextView
+            android:id="@+id/tvBrandTag"
             style="@style/Waterall.Label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:text="BWD HYDROTRACK · WATERALL"
             android:textColor="@color/ink_muted" />
 

@@ -44,6 +44,7 @@ class AuthActivity : AppCompatActivity() {
         setupModeSwitcher()
         setupPasswordToggle()
         setupSubmit()
+        binding.tvBrandTag.bindDarkModeToggle(prefs)
         applyModeUi()
     }
 
