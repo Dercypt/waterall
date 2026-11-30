@@ -49,14 +49,10 @@ class ReservesViewDelegate(
         bindContainerControl(binding.etTanks1000L, binding.btnDecrementTanks1000L, binding.btnIncrementTanks1000L, viewModel.tanks1000L, viewModel::setTanks1000L)
         bindContainerControl(binding.etGallons20L, binding.btnDecrementGallons20L, binding.btnIncrementGallons20L, viewModel.gallons20L, viewModel::setGallons20L)
 
-        binding.etDailyConsumption.setTextKeepingEndCursor(formatConsumption(viewModel.dailyConsumption.value))
-        binding.etDailyConsumption.doAfterTextChanged { text ->
-            val value = (text?.toString()?.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0)
-            if (value != viewModel.dailyConsumption.value) {
-                viewModel.setDailyConsumption(value)
-                userPreferences.dailyConsumption = value
-            }
-        }
+        bindContainerControl(binding.etAdults, binding.btnDecrementAdults, binding.btnIncrementAdults, viewModel.adultCount, viewModel::setAdultCount)
+        bindContainerControl(binding.etChildren, binding.btnDecrementChildren, binding.btnIncrementChildren, viewModel.childrenCount, viewModel::setChildrenCount)
+        bindContainerControl(binding.etPets, binding.btnDecrementPets, binding.btnIncrementPets, viewModel.petCount, viewModel::setPetCount)
+
         binding.etHoursUntilNextSupply.doAfterTextChanged { text ->
             if (!isAutoPopulatingScheduleHours) {
                 val raw = text?.toString()?.trim()
@@ -66,7 +62,9 @@ class ReservesViewDelegate(
             }
         }
 
-        binding.etDailyConsumption.bindCursorDismissOnEnter(binding.viewReserves)
+        binding.etAdults.bindCursorDismissOnEnter(binding.viewReserves)
+        binding.etChildren.bindCursorDismissOnEnter(binding.viewReserves)
+        binding.etPets.bindCursorDismissOnEnter(binding.viewReserves)
         binding.etHoursUntilNextSupply.bindCursorDismissOnEnter(binding.viewReserves)
 
         binding.btnSyncScheduleHours.setOnClickListener {
@@ -122,6 +120,18 @@ class ReservesViewDelegate(
                 flow.collect { count ->
                     updateContainerCountUi(editText, count)
                     persistContainerCounts()
+                }
+            }
+        }
+        listOf(
+            viewModel.adultCount to binding.etAdults,
+            viewModel.childrenCount to binding.etChildren,
+            viewModel.petCount to binding.etPets
+        ).forEach { (flow, editText) ->
+            scope.launch {
+                flow.collect { count ->
+                    updateContainerCountUi(editText, count)
+                    persistHouseholdCounts()
                 }
             }
         }
@@ -205,7 +215,7 @@ class ReservesViewDelegate(
         if (result.isDepletedBeforeNextSupply) {
             // Deficit Risk (Rose)
             binding.cardRunoutStatus.setBackgroundResource(R.drawable.bg_card_danger)
-            binding.tvRunoutStatusBadge.text = "Deficit risk"
+            binding.tvRunoutStatusBadge.text = "Risk"
             binding.tvRunoutStatusBadge.setTextColor(activity.getColor(R.color.status_alert))
             binding.tvRunoutStatusTitle.text = String.format(Locale.US, "%.0f L short", result.deficitLiters)
             binding.tvRunoutStatusTitle.setTextColor(activity.getColor(R.color.status_alert))
@@ -305,9 +315,11 @@ class ReservesViewDelegate(
         if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
 
     internal fun updateDailyConsumptionUi(consumption: Double) {
-        if (InputSyncHelper.shouldUpdateConsumption(binding.etDailyConsumption.text, consumption)) {
-            binding.etDailyConsumption.setTextKeepingEndCursor(formatConsumption(consumption))
-        }
+        binding.tvHouseholdDailySummary.text = String.format(
+            Locale.US,
+            "Estimated daily use: %s L / day",
+            formatConsumption(consumption)
+        )
     }
 
     internal fun updateContainerCountUi(editText: EditText, count: Int) {
@@ -325,9 +337,19 @@ class ReservesViewDelegate(
         )
     }
 
+    fun persistHouseholdCounts() {
+        if (!viewModel.isInitialized) return
+        userPreferences.saveHouseholdCounts(
+            adults = viewModel.adultCount.value,
+            children = viewModel.childrenCount.value,
+            pets = viewModel.petCount.value
+        )
+    }
+
     fun persistPreferences() {
         if (!viewModel.isInitialized) return
         persistContainerCounts()
+        persistHouseholdCounts()
         userPreferences.fillPercentage = viewModel.selectedFillPercentage.value
         userPreferences.dailyConsumption = viewModel.dailyConsumption.value
     }
