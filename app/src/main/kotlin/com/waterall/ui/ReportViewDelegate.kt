@@ -47,14 +47,7 @@ class ReportViewDelegate(
 
             val notes = binding.etReportNotes.text.toString().trim()
             val currentZone = viewModel.selectedZone.value
-            val report = GroundTruthReport(
-                id = GroundTruthReport.newId(),
-                zoneId = currentZone.id,
-                zoneName = currentZone.name,
-                status = status,
-                notes = notes,
-                timestamp = System.currentTimeMillis()
-            )
+            val report = viewModel.createReport(status, notes)
 
             // Feed report into in-memory repository to close the feedback loop
             viewModel.reportRepository.addReport(report)

@@ -707,4 +707,24 @@ class MainViewModelTest {
         assertEquals(2, hydrated.petCount.value)
         assertEquals(150.0, hydrated.dailyConsumption.value, 0.001)
     }
+
+    @Test
+    fun `createReport binds the selected zone and signed-in uid`() {
+        val user = com.waterall.domain.model.AuthUser("uid-42", "Tester", "tester@waterall.org")
+        val auth = object : com.waterall.domain.repository.AuthRepository {
+            override val currentUser = kotlinx.coroutines.flow.MutableStateFlow(user)
+            override fun signIn(email: String, password: String, onResult: (com.waterall.domain.model.AuthResult) -> Unit) = Unit
+            override fun register(fullName: String, email: String, password: String, onResult: (com.waterall.domain.model.AuthResult) -> Unit) = Unit
+            override fun signOut() = Unit
+        }
+        val viewModel = MainViewModel(authRepository = auth)
+
+        val report = viewModel.createReport(TapFlowStatus.DRY, "No water")
+
+        assertEquals("uid-42", report.uid)
+        assertEquals(viewModel.selectedZone.value.id, report.zoneId)
+        assertEquals(viewModel.selectedZone.value.name, report.zoneName)
+        assertEquals(TapFlowStatus.DRY, report.status)
+        assertEquals("No water", report.notes)
+    }
 }

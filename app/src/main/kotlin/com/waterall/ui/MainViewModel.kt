@@ -7,7 +7,9 @@ import com.waterall.data.FirestoreReportRepository
 import com.waterall.domain.calculator.HouseholdUsageCalculator
 import com.waterall.domain.model.AuthUser
 import com.waterall.domain.model.BarangayZone
+import com.waterall.domain.model.GroundTruthReport
 import com.waterall.domain.model.SupplyWindow
+import com.waterall.domain.model.TapFlowStatus
 import com.waterall.domain.repository.AuthRepository
 import com.waterall.domain.repository.InMemoryReportRepository
 import com.waterall.domain.repository.ReportRepository
@@ -86,6 +88,19 @@ class MainViewModel(
         (reportRepository as? FirestoreReportRepository)?.syncVersion ?: MutableStateFlow(0L).asStateFlow()
 
     val currentUser: StateFlow<AuthUser?> = authRepository.currentUser
+
+    /** Builds a report for the selected zone, attributed to the signed-in user. */
+    fun createReport(status: TapFlowStatus, notes: String): GroundTruthReport {
+        val zone = selectedZone.value
+        return GroundTruthReport(
+            id = GroundTruthReport.newId(),
+            zoneId = zone.id,
+            zoneName = zone.name,
+            status = status,
+            notes = notes,
+            uid = currentUser.value?.uid.orEmpty()
+        )
+    }
 
     fun signOut() {
         authRepository.signOut()
