@@ -571,6 +571,33 @@ class DomainLawsTest : LawsSpecificationStub {
     }
 
     @Test
+    fun verifyLaw4OnlyLatestReportPerReporterPerZoneCounts() {
+        val now = 1_700_000_000_000L
+        fun report(id: String, zone: String, status: TapFlowStatus, minutesAgo: Long, uid: String) =
+            GroundTruthReport(id, zone, zone, status, timestamp = now - minutesAgo * 60_000L, uid = uid)
+
+        val spam = (1..50).map { report("spam-$it", "brgy4", TapFlowStatus.DRY, 10L + it, "spammer") }
+        val reports = spam + listOf(
+            report("spam-latest", "brgy4", TapFlowStatus.LOW_PRESSURE, 5, "spammer"),
+            report("a", "brgy4", TapFlowStatus.RUNNING, 20, "user-a"),
+            report("b", "brgy4", TapFlowStatus.RUNNING, 15, "user-b"),
+            report("other-zone", "brgy1", TapFlowStatus.DRY, 1, "spammer"),
+            // Reports without a uid cannot be attributed, so each still counts
+            report("legacy-1", "brgy7", TapFlowStatus.DRY, 3, ""),
+            report("legacy-2", "brgy7", TapFlowStatus.DRY, 2, "")
+        )
+
+        val zone4 = ZoneConsensusCalculator.calculate("brgy4", "Zone 4", reports, now)
+        assertEquals(3, zone4.totalReports)
+        assertEquals(TapFlowStatus.RUNNING, zone4.dominantStatus)
+        assertEquals(1, zone4.statusCounts[TapFlowStatus.LOW_PRESSURE])
+        assertNull(zone4.statusCounts[TapFlowStatus.DRY])
+
+        assertEquals(1, ZoneConsensusCalculator.calculate("brgy1", "Zone 1", reports, now).totalReports)
+        assertEquals(2, ZoneConsensusCalculator.calculate("brgy7", "Zone 7", reports, now).totalReports)
+    }
+
+    @Test
     fun verifyLaw4ConsensusDistributionSumTo100AndEmptyState() {
         val now = 1_700_000_000_000L
 

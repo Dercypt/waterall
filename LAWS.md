@@ -46,3 +46,4 @@ $$\forall r \in \text{Reports}, \quad r.\text{timestamp} \le \text{now}() \quad 
 1. **Closed Enum States:** Crowdsourced status reports must strictly evaluate to one of the three verified physical tap states.
 2. **No Future Timestamps:** A status report timestamp cannot exceed current epoch time (`timestamp <= System.currentTimeMillis()`).
 3. **Zone Integrity:** Every report must bind to a recognized, active Barangay Zone identifier.
+4. **One Voice Per Reporter:** Consensus counts only the latest report from each reporter (`uid`) in each zone. Reports without a `uid` (legacy or sample data) are counted individually.
