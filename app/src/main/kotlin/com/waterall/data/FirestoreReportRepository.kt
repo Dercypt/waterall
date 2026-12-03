@@ -58,13 +58,19 @@ class FirestoreReportRepository(
         _syncVersion.value += 1L
     }
 
-    override fun addReport(report: GroundTruthReport) {
+    override fun addReport(report: GroundTruthReport, onResult: (Result<Unit>) -> Unit) {
         localCache.addReport(report)
         _syncVersion.value += 1L
-        firestoreProvider()
-            ?.collection(COLLECTION_REPORTS)
-            ?.document(report.id)
-            ?.set(toFirestoreMap(report))
+        val firestore = firestoreProvider()
+        if (firestore == null) {
+            onResult(Result.failure(IllegalStateException("Report service unavailable.")))
+            return
+        }
+        firestore.collection(COLLECTION_REPORTS)
+            .document(report.id)
+            .set(toFirestoreMap(report))
+            .addOnSuccessListener { onResult(Result.success(Unit)) }
+            .addOnFailureListener { onResult(Result.failure(it)) }
     }
 
     override fun getReportsForZone(zoneId: String): List<GroundTruthReport> =
@@ -91,6 +97,7 @@ class FirestoreReportRepository(
         const val FIELD_STATUS = "status"
         const val FIELD_NOTES = "notes"
         const val FIELD_TIMESTAMP = "timestamp"
+        const val FIELD_UID = "uid"
 
         /** Serializes a [GroundTruthReport] into a Firestore document map. */
         fun toFirestoreMap(report: GroundTruthReport): Map<String, Any> = mapOf(
@@ -98,7 +105,8 @@ class FirestoreReportRepository(
             FIELD_ZONE_NAME to report.zoneName,
             FIELD_STATUS to report.status.name,
             FIELD_NOTES to report.notes,
-            FIELD_TIMESTAMP to report.timestamp
+            FIELD_TIMESTAMP to report.timestamp,
+            FIELD_UID to report.uid
         )
 
         /** Parses a Firestore document map into a validated [GroundTruthReport], or null if invalid. */
@@ -121,7 +129,8 @@ class FirestoreReportRepository(
                     zoneName = zoneName,
                     status = status,
                     notes = notes,
-                    timestamp = timestamp
+                    timestamp = timestamp,
+                    uid = data[FIELD_UID] as? String ?: ""
                 )
             }.getOrNull()
         }

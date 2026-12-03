@@ -162,6 +162,20 @@ class UserPreferencesTest {
     }
 
     @Test
+    fun testPersistedReportsKeepReporterUidWithAndWithoutNotes() {
+        val now = System.currentTimeMillis() - 5000L
+        val status = com.waterall.domain.model.TapFlowStatus.DRY
+        val reports = listOf(
+            com.waterall.domain.model.GroundTruthReport("rep-a", "brgy4", "Zone 4", status, "Dry tap", now, "user-a"),
+            com.waterall.domain.model.GroundTruthReport("rep-b", "brgy4", "Zone 4", status, "", now, "user-b")
+        )
+
+        preferences.saveReports(reports)
+
+        assertEquals(reports, preferences.getReports())
+    }
+
+    @Test
     fun testPersistAndRetrieveReportsWithCarriageReturnsAndTabs() {
         val now = 1_700_000_000_000L
         val reports = listOf(

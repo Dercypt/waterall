@@ -4,7 +4,9 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /reports/{reportId} {
       allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['zoneId', 'zoneName', 'status', 'notes', 'timestamp'])
+      allow create: if request.auth != null
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['zoneId', 'zoneName', 'status', 'notes', 'timestamp', 'uid'])
         && request.resource.data.zoneId is string
         && request.resource.data.zoneId.size() > 0
         && request.resource.data.zoneName is string
@@ -13,7 +15,8 @@ service cloud.firestore {
         && request.resource.data.notes is string
         && request.resource.data.notes.size() <= 500
         && request.resource.data.timestamp is int
-        && request.resource.data.timestamp > 0;
+        && request.resource.data.timestamp > 0
+        && request.resource.data.timestamp <= request.time.toMillis();
       allow update, delete: if false;
     }
   }

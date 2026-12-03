@@ -1,5 +1,7 @@
 package com.waterall.domain.model
 
+import java.util.UUID
+
 enum class TapFlowStatus(val label: String, val subtitle: String) {
     RUNNING("Water Running", "Strong Flow"),
     LOW_PRESSURE("Low Pressure", "Trickle Flow"),
@@ -12,7 +14,9 @@ data class GroundTruthReport(
     val zoneName: String,
     val status: TapFlowStatus,
     val notes: String = "",
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    /** Firebase Auth uid of the reporter; blank for legacy and sample reports. */
+    val uid: String = ""
 ) {
     init {
         require(timestamp <= System.currentTimeMillis() + CLOCK_SKEW_TOLERANCE_MS) {
@@ -31,6 +35,12 @@ data class GroundTruthReport(
 
     companion object {
         const val CLOCK_SKEW_TOLERANCE_MS = 1000L
+
+        /** Must match the notes limit in firestore.rules and the notes field in activity_main.xml. */
+        const val MAX_NOTES_LENGTH = 500
+
+        /** Globally unique report ID, safe as a document ID across devices. */
+        fun newId(): String = "rep_${UUID.randomUUID()}"
 
         /**
          * Formats epoch timestamp relative to [now] enforcing Law 4 invariant (no future timestamps).

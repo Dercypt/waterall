@@ -46,9 +46,12 @@ object ZoneConsensusCalculator {
         }
 
         // Filter reports specifically for this zone (Law 4: Zone Integrity) and within 24-hour expiration window
+        // Only each reporter's latest report counts; reports without a uid stay individual
         val zoneReports = reports.filter {
             it.zoneId == zoneId && (currentTimeMillis - it.timestamp) <= REPORT_EXPIRATION_WINDOW_MS
         }
+            .sortedByDescending { it.timestamp }
+            .distinctBy { if (it.uid.isBlank()) it else it.uid }
         val totalReports = zoneReports.size
 
         val shortZoneName = zoneName.substringBefore("—").substringBefore("-").trim().ifBlank { zoneName }

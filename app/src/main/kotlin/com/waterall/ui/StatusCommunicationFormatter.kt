@@ -48,6 +48,12 @@ object StatusCommunicationFormatter {
         }.trim()
     }
 
+    /** Formats the message shown once a report write is confirmed or rejected. */
+    fun formatSubmissionResult(zoneName: String, result: Result<Unit>): String = result.fold(
+        onSuccess = { "Report submitted for $zoneName" },
+        onFailure = { "Report for $zoneName was not saved: ${it.message}" }
+    )
+
     /**
      * Formats the notification title when a tap status [report] is recorded.
      */

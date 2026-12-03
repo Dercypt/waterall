@@ -122,7 +122,7 @@ class UserPreferences(private val storage: PreferenceStorage) {
             val sanitizedNotes = report.notes
                 .replace("\r\n", " ")
                 .replace(Regex("[\r\n\t]"), " ")
-            "${report.id}\t${report.zoneId}\t${report.zoneName}\t${report.status.name}\t${report.timestamp}\t$sanitizedNotes"
+            "${report.id}\t${report.zoneId}\t${report.zoneName}\t${report.status.name}\t${report.timestamp}\t$sanitizedNotes\t${report.uid}"
         }
         storage.putString(KEY_SUBMITTED_REPORTS, serialized)
     }
@@ -135,8 +135,10 @@ class UserPreferences(private val storage: PreferenceStorage) {
             val parts = line.takeIf { it.isNotBlank() }?.split("\t")?.takeIf { it.size >= 5 } ?: return@mapNotNull null
             val status = runCatching { TapFlowStatus.valueOf(parts[3]) }.getOrNull() ?: return@mapNotNull null
             val timestamp = parts[4].toLongOrNull() ?: return@mapNotNull null
-            val notes = if (parts.size >= 6) parts.drop(5).joinToString("\t") else ""
-            runCatching { GroundTruthReport(parts[0], parts[1], parts[2], status, notes, timestamp) }.getOrNull()
+            // Saved notes never contain tabs; entries written before uid existed have no 7th field
+            val notes = parts.getOrElse(5) { "" }
+            val uid = parts.getOrElse(6) { "" }
+            runCatching { GroundTruthReport(parts[0], parts[1], parts[2], status, notes, timestamp, uid) }.getOrNull()
         }
     }
 
