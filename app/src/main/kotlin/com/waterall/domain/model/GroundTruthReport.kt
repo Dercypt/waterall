@@ -1,5 +1,7 @@
 package com.waterall.domain.model
 
+import java.util.UUID
+
 enum class TapFlowStatus(val label: String, val subtitle: String) {
     RUNNING("Water Running", "Strong Flow"),
     LOW_PRESSURE("Low Pressure", "Trickle Flow"),
@@ -31,6 +33,9 @@ data class GroundTruthReport(
 
     companion object {
         const val CLOCK_SKEW_TOLERANCE_MS = 1000L
+
+        /** Globally unique report ID, safe as a document ID across devices. */
+        fun newId(): String = "rep_${UUID.randomUUID()}"
 
         /**
          * Formats epoch timestamp relative to [now] enforcing Law 4 invariant (no future timestamps).

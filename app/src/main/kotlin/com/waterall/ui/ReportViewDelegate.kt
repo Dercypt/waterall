@@ -48,7 +48,7 @@ class ReportViewDelegate(
             val notes = binding.etReportNotes.text.toString().trim()
             val currentZone = viewModel.selectedZone.value
             val report = GroundTruthReport(
-                id = "rep_${System.currentTimeMillis()}",
+                id = GroundTruthReport.newId(),
                 zoneId = currentZone.id,
                 zoneName = currentZone.name,
                 status = status,
