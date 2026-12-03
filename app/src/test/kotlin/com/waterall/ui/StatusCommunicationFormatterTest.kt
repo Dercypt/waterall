@@ -178,4 +178,18 @@ class StatusCommunicationFormatterTest {
         assertNull(StatusCommunicationFormatter.resolveTargetZone("  ", zones))
         assertNull(StatusCommunicationFormatter.resolveTargetZone("missing", zones))
     }
+
+    @Test
+    fun testSubmissionResultOnlyClaimsSubmittedOnSuccess() {
+        assertEquals(
+            "Report submitted for Zone 4",
+            StatusCommunicationFormatter.formatSubmissionResult("Zone 4", Result.success(Unit))
+        )
+        assertEquals(
+            "Report for Zone 4 was not saved: PERMISSION_DENIED",
+            StatusCommunicationFormatter.formatSubmissionResult(
+                "Zone 4", Result.failure(IllegalStateException("PERMISSION_DENIED"))
+            )
+        )
+    }
 }

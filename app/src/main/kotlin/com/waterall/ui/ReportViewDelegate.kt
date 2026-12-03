@@ -5,7 +5,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.waterall.R
 import com.waterall.databinding.ActivityMainBinding
-import com.waterall.domain.calculator.ZoneConsensus
 import com.waterall.domain.calculator.ZoneConsensusCalculator
 import com.waterall.domain.model.GroundTruthReport
 import com.waterall.domain.model.TapFlowStatus
@@ -27,6 +26,42 @@ class ReportViewDelegate(
     private val onReportSubmitted: (GroundTruthReport) -> Unit = {}
 ) : ViewDelegate {
 
+    private val failedReportIds = mutableSetOf<String>()
+
+    private fun persistReports() {
+        val now = System.currentTimeMillis()
+        userPreferences.saveReports(
+            viewModel.reportRepository.getAllReports().filter {
+                (now - it.timestamp) <= ZoneConsensusCalculator.REPORT_EXPIRATION_WINDOW_MS &&
+                    it.id !in failedReportIds
+            }
+        )
+    }
+
+    private fun onWriteResult(report: GroundTruthReport, result: Result<Unit>) {
+        val message = StatusCommunicationFormatter.formatSubmissionResult(report.zoneName, result)
+        Toast.makeText(activity.applicationContext, message, Toast.LENGTH_LONG).show()
+        binding.tvConsensusAcknowledgment.text = message
+
+        if (result.isFailure) {
+            failedReportIds.add(report.id)
+            persistReports()
+            // Give the note back for a retry, unless the user has started typing another
+            if (binding.etReportNotes.text.isEmpty()) {
+                binding.etReportNotes.setText(report.notes)
+                binding.etReportNotes.setSelection(binding.etReportNotes.text.length)
+            }
+            return
+        }
+
+        val consensus = viewModel.reportRepository.getConsensus(
+            zoneId = report.zoneId,
+            zoneName = report.zoneName,
+            currentTimeMillis = maxOf(System.currentTimeMillis(), report.timestamp)
+        )
+        HydroTrackNotificationHelper.showReportNotification(activity.applicationContext, report, consensus)
+    }
+
     override fun setup() {
         binding.tvReportZoneName.text = viewModel.selectedZone.value.name
 
@@ -46,53 +81,20 @@ class ReportViewDelegate(
             }
 
             val notes = binding.etReportNotes.text.toString().trim()
-            val currentZone = viewModel.selectedZone.value
             val report = viewModel.createReport(status, notes)
-
-            // Feed report into in-memory repository to close the feedback loop
-            viewModel.reportRepository.addReport(report)
-            val now = System.currentTimeMillis()
-            val activeReports = viewModel.reportRepository.getAllReports().filter { activeReport ->
-                (now - activeReport.timestamp) <= ZoneConsensusCalculator.REPORT_EXPIRATION_WINDOW_MS
-            }
-            userPreferences.saveReports(activeReports)
-
-            // Immediate UI acknowledgment: Toast notification, status notification, and consensus confirmation
-            Toast.makeText(
-                activity,
-                "Report submitted for ${report.zoneName}",
-                Toast.LENGTH_LONG
-            ).show()
-
-            val consensusTime = maxOf(now, report.timestamp)
-            val consensus = runCatching {
-                viewModel.reportRepository.getConsensus(
-                    zoneId = currentZone.id,
-                    zoneName = currentZone.name,
-                    currentTimeMillis = consensusTime
-                )
-            }.getOrElse {
-                ZoneConsensus(
-                    zoneId = currentZone.id,
-                    zoneName = currentZone.name,
-                    totalReports = 1,
-                    statusCounts = mapOf(report.status to 1),
-                    statusPercentages = mapOf(report.status to 100),
-                    dominantStatus = report.status,
-                    summaryText = "${currentZone.name}: 1 verified report today",
-                    latestReport = report,
-                    formattedRelativeTime = "Reported just now"
-                )
-            }
-            HydroTrackNotificationHelper.showReportNotification(activity, report, consensus)
-
-            binding.tvConsensusAcknowledgment.visibility = View.VISIBLE
-            binding.tvConsensusAcknowledgment.text =
-                "Report recorded: ${report.status.label}. Status refreshed."
 
             binding.etReportNotes.setText("")
             binding.rgWaterStatus.clearCheck()
             binding.etReportNotes.dismissCursor(binding.viewReport)
+
+            // Nothing is claimed as submitted until the repository confirms the write
+            binding.tvConsensusAcknowledgment.visibility = View.VISIBLE
+            binding.tvConsensusAcknowledgment.text = "Sending report: ${report.status.label}…"
+            Toast.makeText(activity, "Sending report…", Toast.LENGTH_SHORT).show()
+
+            // Feed report into the repository to close the feedback loop
+            viewModel.reportRepository.addReport(report) { result -> onWriteResult(report, result) }
+            persistReports()
 
             onReportSubmitted(report)
         }
