@@ -36,6 +36,9 @@ data class GroundTruthReport(
     companion object {
         const val CLOCK_SKEW_TOLERANCE_MS = 1000L
 
+        /** Must match the notes limit in firestore.rules and the notes field in activity_main.xml. */
+        const val MAX_NOTES_LENGTH = 500
+
         /** Globally unique report ID, safe as a document ID across devices. */
         fun newId(): String = "rep_${UUID.randomUUID()}"
 

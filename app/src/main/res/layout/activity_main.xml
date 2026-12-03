@@ -1194,6 +1194,7 @@
                     android:inputType="textMultiLine|textCapSentences"
                     android:imeOptions="actionDone"
                     android:hint="Pressure dropped around 7:15 AM"
+                    android:maxLength="500"
                     android:textSize="14sp"
                     android:importantForAutofill="no"
                     android:layout_marginBottom="36dp" />
