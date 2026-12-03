@@ -14,7 +14,9 @@ data class GroundTruthReport(
     val zoneName: String,
     val status: TapFlowStatus,
     val notes: String = "",
-    val timestamp: Long = System.currentTimeMillis()
+    val timestamp: Long = System.currentTimeMillis(),
+    /** Firebase Auth uid of the reporter; blank for legacy and sample reports. */
+    val uid: String = ""
 ) {
     init {
         require(timestamp <= System.currentTimeMillis() + CLOCK_SKEW_TOLERANCE_MS) {
