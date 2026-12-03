@@ -24,12 +24,13 @@ class InMemoryReportRepository(
      * Deduplicates by report ID before insertion so that repeated submissions or sample re-seeding
      * replace existing entries rather than duplicating records indefinitely.
      */
-    override fun addReport(report: GroundTruthReport) {
+    override fun addReport(report: GroundTruthReport, onResult: (Result<Unit>) -> Unit) {
         require(report.timestamp <= System.currentTimeMillis() + GroundTruthReport.CLOCK_SKEW_TOLERANCE_MS) {
             "Law 4 violation: Report timestamp cannot be in the future."
         }
         reports.removeAll { it.id == report.id }
         reports.add(0, report)
+        onResult(Result.success(Unit))
     }
 
     override fun getReportsForZone(zoneId: String): List<GroundTruthReport> {

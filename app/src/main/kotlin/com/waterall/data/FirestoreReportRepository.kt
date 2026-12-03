@@ -58,13 +58,19 @@ class FirestoreReportRepository(
         _syncVersion.value += 1L
     }
 
-    override fun addReport(report: GroundTruthReport) {
+    override fun addReport(report: GroundTruthReport, onResult: (Result<Unit>) -> Unit) {
         localCache.addReport(report)
         _syncVersion.value += 1L
-        firestoreProvider()
-            ?.collection(COLLECTION_REPORTS)
-            ?.document(report.id)
-            ?.set(toFirestoreMap(report))
+        val firestore = firestoreProvider()
+        if (firestore == null) {
+            onResult(Result.failure(IllegalStateException("Report service unavailable.")))
+            return
+        }
+        firestore.collection(COLLECTION_REPORTS)
+            .document(report.id)
+            .set(toFirestoreMap(report))
+            .addOnSuccessListener { onResult(Result.success(Unit)) }
+            .addOnFailureListener { onResult(Result.failure(it)) }
     }
 
     override fun getReportsForZone(zoneId: String): List<GroundTruthReport> =

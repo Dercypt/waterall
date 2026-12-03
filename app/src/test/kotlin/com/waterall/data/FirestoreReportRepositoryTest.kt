@@ -87,6 +87,18 @@ class FirestoreReportRepositoryTest {
     }
 
     @Test
+    fun `addReport reports failure when the report cannot reach firestore`() {
+        val repo = FirestoreReportRepository(firestoreProvider = { null })
+        val report = GroundTruthReport("unsent", "brgy1", "Zone 1", TapFlowStatus.DRY)
+        var result: Result<Unit>? = null
+
+        repo.addReport(report) { result = it }
+
+        assertTrue(result?.isFailure == true)
+        assertEquals(listOf(report), repo.getAllReports())
+    }
+
+    @Test
     fun `applyRemoteSnapshot replaces cache and notifies syncVersion`() {
         val repo = FirestoreReportRepository(firestoreProvider = { null })
         val now = System.currentTimeMillis()
